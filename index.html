@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو عقود واجهات بايثون OpenAPI | Python OpenAPI Contract Studio — المبرمج مرتضى</title>
+<meta name="description" content="حلّل مواصفة OpenAPI حقيقية: درجة صحة شفافة، أخطاء عقد، كسر توافق بين نسختين، وتوليد عميل بايثون وFastAPI واختبارات pytest. Analyze a real OpenAPI spec, detect breaking changes, generate Python code. By Programmer Mortada.">
+<style>
+:root{--bg:#070b18;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);--text:#eef2ff;--muted:#a7b2d8;--accent:#38bdf8;--accent2:#a78bfa;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--pink:#f472b6;--radius:20px;--shadow:0 22px 60px rgba(0,0,0,.45)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(56,189,248,.22),transparent 60%),radial-gradient(800px 500px at 0% 10%,rgba(167,139,250,.18),transparent 60%),radial-gradient(700px 600px at 50% 110%,rgba(244,114,182,.12),transparent 60%),var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+a{color:var(--accent)}button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 110px}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(14px);position:sticky;top:10px;z-index:30;box-shadow:var(--shadow)}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:52px;height:52px;flex:0 0 auto}
+.logo .ring{transform-origin:center;animation:spin 14s linear infinite}.logo .core{animation:pulse 2.6s ease-in-out infinite;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+h1{font-size:1.28rem;margin:0;line-height:1.3}.sub{color:var(--muted);font-size:.9rem}
+.credit{font-weight:700;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:9px 16px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:transform .18s,background .18s,border-color .18s}
+.btn:hover{transform:translateY(-2px);border-color:var(--accent)}.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#0369a1,#6d28d9);border-color:transparent;font-weight:700}
+.btn svg{width:18px;height:18px;flex:0 0 auto}.btn:hover svg{animation:wiggle .5s ease}
+@keyframes wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg) scale(1.12)}65%{transform:rotate(8deg)}}
+.hero{padding:30px 6px 8px;animation:rise .7s ease both}
+.hero h2{font-size:clamp(1.7rem,4.4vw,2.7rem);margin:0 0 8px;line-height:1.25}
+.hero p{color:var(--muted);max-width:880px;margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:18px 0;backdrop-filter:blur(14px);box-shadow:var(--shadow);animation:rise .7s ease both}
+section.card h3{margin:0 0 6px;font-size:1.18rem;display:flex;gap:10px;align-items:center}
+section.card h3 svg{width:24px;height:24px;color:var(--accent);transition:transform .25s}section.card:hover h3 svg{transform:rotate(-8deg) scale(1.15)}
+.hint{color:var(--muted);font-size:.92rem;margin:0 0 14px}
+/* Dashboard */
+.dash-head{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.score-box{display:flex;gap:16px;align-items:center}
+.ringwrap{position:relative;width:128px;height:128px;flex:0 0 auto}
+.ringwrap svg{transform:rotate(-90deg);width:100%;height:100%;display:block}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:11}
+.ring-fg{fill:none;stroke:url(#grad);stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.7rem;line-height:1}
+.ring-num small{font-size:.68rem;color:var(--muted);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin:16px 0}
+.kpi{background:linear-gradient(160deg,var(--panel2),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:16px;padding:14px;transition:transform .2s,border-color .2s}
+.kpi:hover{transform:translateY(-4px) scale(1.02);border-color:var(--accent)}
+.kpi .ic{width:26px;height:26px;color:var(--accent)}.kpi:hover .ic{animation:wiggle .5s ease}
+.kpi .v{font-size:1.55rem;font-weight:800;line-height:1.2}.kpi .l{color:var(--muted);font-size:.82rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.bar-row{display:grid;grid-template-columns:96px 1fr 44px;gap:10px;align-items:center;margin:7px 0;font-size:.9rem}
+.bar-track{height:14px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .9s cubic-bezier(.2,.8,.2,1);position:relative}
+.bar-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);animation:shine 2.4s linear infinite}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.method{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;font-size:.78rem;letter-spacing:.04em;color:#06121f}
+.m-GET{background:#38bdf8}.m-POST{background:#34d399}.m-PUT{background:#fbbf24}.m-PATCH{background:#a78bfa}.m-DELETE{background:#fb7185}.m-HEAD,.m-OPTIONS,.m-TRACE{background:#94a3b8}
+.sev{font-weight:800;font-size:.8rem;padding:2px 9px;border-radius:999px}
+.sev-error{background:rgba(251,113,133,.18);color:#fda4af}.sev-warning{background:rgba(251,191,36,.16);color:#fcd34d}.sev-info{background:rgba(56,189,248,.16);color:#7dd3fc}
+textarea,input[type=text],input[type=search],select{width:100%;background:rgba(2,6,20,.55);border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+textarea:focus,input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.22)}
+textarea.code{font-family:Consolas,"Courier New",monospace;font-size:.85rem;min-height:210px;direction:ltr;text-align:left;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.row .grow{flex:1 1 200px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:.92rem}table.detail-table{min-width:420px}
+th,td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+#opsBody tr{cursor:pointer}tbody tr{transition:background .15s}tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}tbody tr:hover{background:rgba(56,189,248,.09)}tbody tr.sel{background:rgba(167,139,250,.16)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+pre.out{background:rgba(2,6,20,.65);border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;max-height:520px;direction:ltr;text-align:left;font-size:.84rem;line-height:1.55;white-space:pre}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tab{border:1px solid var(--line);background:var(--panel);padding:10px 16px;min-height:44px;border-radius:999px;cursor:pointer;transition:all .18s}
+.tab.on{background:linear-gradient(135deg,#0369a1,#6d28d9);font-weight:700;border-color:transparent}
+.issue{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:rgba(255,255,255,.03);animation:rise .45s ease both}
+.issue code{color:var(--accent);direction:ltr;unicode-bidi:embed;word-break:break-all}.issue>div{min-width:0;overflow-wrap:anywhere}h4 code{word-break:break-all}.pill{overflow-wrap:anywhere}.log{overflow-wrap:anywhere}.bar-row>span{overflow-wrap:anywhere}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center}
+.log{max-height:180px;overflow:auto;font-size:.88rem;color:var(--muted)}
+.log div{padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:2px;font-size:.82rem;background:var(--panel2)}
+details{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.03)}
+summary{cursor:pointer;font-weight:700}
+footer{text-align:center;color:var(--muted);padding:26px 10px}
+.toast{position:fixed;bottom:96px;inset-inline-start:50%;transform:translateX(50%) translateY(20px);background:#0f1c3a;border:1px solid var(--accent);padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:all .3s;z-index:80;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+html[dir=ltr] .toast{transform:translateX(-50%) translateY(20px)}
+.toast.show{opacity:1;transform:translateX(50%) translateY(0)}html[dir=ltr] .toast.show{transform:translateX(-50%) translateY(0)}
+/* Sabouna */
+#sabounaBtn{position:fixed;bottom:22px;inset-inline-end:22px;width:66px;height:66px;border-radius:50%;border:none;cursor:pointer;z-index:90;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 45%,#991b1b);box-shadow:0 14px 34px rgba(239,68,68,.5),inset 0 -8px 16px rgba(0,0,0,.3);animation:bob 3s ease-in-out infinite;transition:transform .2s}
+#sabounaBtn:hover{transform:scale(1.08)}#sabounaBtn:active{transform:scale(.94)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.eye{position:absolute;top:24px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}
+.eye.l{inset-inline-start:15px}.eye.r{inset-inline-end:15px}
+.pupil{position:absolute;width:7px;height:9px;background:#111827;border-radius:50%;left:4px;top:5px;transition:transform .08s linear}
+#sabounaPanel{position:fixed;bottom:100px;inset-inline-end:22px;width:min(390px,calc(100vw - 32px));max-height:min(620px,calc(100vh - 130px));display:flex;flex-direction:column;background:rgba(10,16,38,.94);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);z-index:91;backdrop-filter:blur(18px);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(18px) scale(.97);transition:opacity .32s cubic-bezier(.2,.9,.3,1.2),transform .32s cubic-bezier(.2,.9,.3,1.2),visibility .32s}
+#sabounaPanel.open{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.sab-head{display:flex;align-items:center;gap:11px;padding:15px 17px;border-bottom:1px solid var(--line)}
+.sab-ball{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 50%,#991b1b);position:relative;flex:0 0 auto}
+.sab-ball i{position:absolute;top:13px;width:8px;height:11px;background:#fff;border-radius:50%}.sab-ball i::after{content:"";position:absolute;left:2px;top:3px;width:4px;height:5px;background:#111827;border-radius:50%}
+.sab-ball i:first-child{inset-inline-start:8px}.sab-ball i:last-child{inset-inline-end:8px}
+#sabMsgs{overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:180px}
+.msg{padding:10px 13px;border-radius:16px;max-width:92%;white-space:pre-wrap;word-break:break-word;animation:rise .35s ease both;font-size:.93rem}
+.msg.bot{background:var(--panel2);border:1px solid var(--line);align-self:flex-start;border-start-start-radius:4px}
+.msg.me{background:linear-gradient(135deg,#0369a1,#6d28d9);align-self:flex-end;border-end-end-radius:4px}
+.typing i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin:0 2px;animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 10px}
+.chip{font-size:.85rem;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:10px 13px;min-height:44px;cursor:pointer;transition:all .18s}.chip:hover{border-color:var(--accent);transform:translateY(-2px)}
+.sab-form{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.sab-form input{flex:1;border-radius:999px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:640px){h1{font-size:1.02rem}.kpi .v{font-size:1.25rem}section.card{padding:15px}.ringwrap{width:104px;height:104px}header.top{padding:10px 12px;top:6px}.logo{width:40px;height:40px}.brand .sub{display:none}textarea.code{font-size:16px}#sabMsgs{min-height:120px}.ring-num small{font-size:.75rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".55" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><g class="ring"><circle cx="32" cy="32" r="27" fill="none" stroke="url(#lg)" stroke-width="3" stroke-dasharray="14 9" stroke-linecap="round"/></g><path class="core" d="M24 20l-9 12 9 12M40 20l9 12-9 12" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="4" fill="#f472b6"/></svg>
+    <div>
+      <h1 data-i18n="title">استوديو عقود واجهات بايثون OpenAPI</h1>
+      <div class="sub"><span class="credit" data-i18n="credit">المبرمج مرتضى</span> · <span data-i18n="tagline">تحليل عقد حقيقي وتوليد كود بايثون</span></div>
+    </div>
+  </div>
+  <button class="btn" id="langBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span id="langLabel">English</span></button>
+</header>
+
+<div class="hero">
+  <h2 data-i18n="heroH">افحص عقد الـAPI قبل أن يكسر عملاءك</h2>
+  <p data-i18n="heroP">الصق مواصفة OpenAPI 3.x أو Swagger 2.0 بصيغة JSON حقيقية من مشروعك: نحسب درجة صحة شفافة، نكشف أخطاء العقد والمراجع المكسورة، نقارن نسختين لكشف كسر التوافق، ونولّد عميل بايثون وFastAPI واختبارات pytest جاهزة. كل التحليل على جهازك — لا يُرسَل شيء إلى خادم.</p>
+</div>
+
+<!-- DASHBOARD -->
+<section class="card" id="dashboard">
+  <div class="dash-head">
+    <div class="score-box">
+      <div class="ringwrap">
+        <svg width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><circle class="ring-bg" cx="64" cy="64" r="54"/><circle class="ring-fg" id="scoreRing" cx="64" cy="64" r="54" stroke-dasharray="339.3" stroke-dashoffset="339.3"/></svg>
+        <div class="ring-num"><span id="scoreNum">—</span><small data-i18n="health">درجة الصحة /100</small></div>
+      </div>
+      <div>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span data-i18n="dash">لوحة التحكم الحية</span></h3>
+        <div id="specMeta" class="sub" data-i18n="noSpec">لم تُحلَّل مواصفة بعد — الصق مواصفتك أو جرّب المثال.</div>
+        <div id="scoreNote" class="sub"></div>
+      </div>
+    </div>
+    <div class="row" style="margin:0">
+      <button class="btn" id="exportJson" type="button">⬇ JSON</button>
+      <button class="btn" id="exportCsv" type="button">⬇ CSV</button>
+    </div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div><h4 data-i18n="byMethod">العمليات حسب الطريقة</h4><div id="methodBars"><div class="empty" data-i18n="emptyBars">ستظهر الرسوم بعد التحليل</div></div></div>
+    <div><h4 data-i18n="byTag">العمليات حسب الوسم</h4><div id="tagBars"><div class="empty" data-i18n="emptyBars">ستظهر الرسوم بعد التحليل</div></div></div>
+  </div>
+</section>
+
+<!-- INPUT -->
+<section class="card">
+  <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg><span data-i18n="inputH">مواصفة OpenAPI (JSON)</span></h3>
+  <p class="hint" data-i18n="inputHint">الصق JSON أو ارفع ملفاً. YAML غير مُحلَّل هنا بصدق — حوّله إلى JSON أولاً (مثلاً من Swagger UI: ‏/openapi.json). المثال زرّ تجريبي معلَن، وفيه أخطاء مقصودة لترى الكشف يعمل.</p>
+  <label class="sr-only" for="specInput">OpenAPI JSON</label><textarea class="code" id="specInput" spellcheck="false" placeholder='{"openapi":"3.0.3","info":{...},"paths":{...}}'></textarea>
+  <div class="row">
+    <button class="btn primary" id="analyzeBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span data-i18n="analyze">حلّل العقد</span></button>
+    <button class="btn" id="sampleBtn" type="button" data-i18n="sample">جرّب مثالاً</button>
+    <label class="btn" for="fileInput" id="uploadLabel" tabindex="0" role="button" data-i18n="upload">ارفع ملف JSON</label>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden>
+    <button class="btn" id="clearBtn" type="button" data-i18n="clear">مسح</button>
+    <span id="inputMsg" class="sub" role="status" aria-live="polite"></span>
+  </div>
+</section>
+
+<!-- ISSUES + EXPLORER -->
+<section class="card">
+  <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span data-i18n="issuesH">أخطاء العقد المكتشفة</span></h3>
+  <p class="hint" data-i18n="issuesHint">قواعد حقيقية: operationId مفقود/مكرر، معاملات مسار غير معلنة، مراجع $ref مكسورة، غياب ردود نجاح/خطأ، عمليات كتابة بلا أمان، مخططات بلا نوع. الخصم: خطأ −6، تحذير −2، ملاحظة −0.5.</p>
+  <div class="row">
+    <select id="sevFilter" class="grow" style="max-width:240px" aria-label="Severity filter">
+      <option value="all" data-i18n="allSev">كل المستويات</option>
+      <option value="error" data-i18n="sevError">أخطاء فقط</option>
+      <option value="warning" data-i18n="sevWarn">تحذيرات فقط</option>
+      <option value="info" data-i18n="sevInfo">ملاحظات فقط</option>
+    </select>
+    <span id="issueCount" class="sub"></span>
+  </div>
+  <div id="issues"><div class="empty" data-i18n="noIssuesYet">لا نتائج بعد — حلّل مواصفة أولاً.</div></div>
+</section>
+
+<section class="card">
+  <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i18n="explorerH">مستكشف العمليات</span></h3>
+  <div class="row">
+    <input type="search" id="opSearch" class="grow" aria-label="Search operations" data-i18n-ph="searchPh" placeholder="ابحث في المسار أو الملخص أو الوسم…">
+    <select id="methodFilter" style="max-width:180px" aria-label="Method filter"><option value="all" data-i18n="allMethods">كل الطرق</option></select>
+  </div>
+  <div id="opsCount" class="sub" style="margin:4px 0"></div><div class="tablewrap"><table>
+    <thead><tr><th data-i18n="thMethod">الطريقة</th><th data-i18n="thPath">المسار</th><th data-i18n="thSummary">الملخص</th><th data-i18n="thAuth">الأمان</th><th data-i18n="thParams">معاملات</th><th data-i18n="thResp">الردود</th></tr></thead>
+    <tbody id="opsBody"><tr><td colspan="6" class="empty" data-i18n="noOps">لا عمليات بعد.</td></tr></tbody>
+  </table></div>
+  <div id="opDetail" style="margin-top:14px"></div>
+</section>
+
+<!-- CODEGEN -->
+<section class="card">
+  <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg><span data-i18n="codeH">توليد كود بايثون حقيقي</span></h3>
+  <p class="hint" data-i18n="codeHint">عميل requests بأنواع وتوقيعات من مخططك، هيكل FastAPI بنفس المسارات، واختبارات pytest عقدية تتحقق من رموز الرد المعلنة. التوكن من متغير بيئة API_TOKEN — لا يُكتب سرّ في الكود أبداً.</p>
+  <div class="tabs" id="codeTabs" role="tablist">
+    <button class="tab on" data-tab="client" type="button" role="tab" aria-selected="true">client.py</button>
+    <button class="tab" data-tab="fastapi" type="button" role="tab" aria-selected="false">app.py (FastAPI)</button>
+    <button class="tab" data-tab="pytest" type="button" role="tab" aria-selected="false">test_contract.py</button>
+  </div>
+  <pre class="out" id="codeOut" tabindex="0"># حلّل مواصفة أولاً لتوليد الكود
+# Analyze a spec first to generate code</pre>
+  <div class="row">
+    <button class="btn" id="copyCode" type="button" data-i18n="copy">انسخ الكود</button>
+    <button class="btn" id="dlCode" type="button" data-i18n="download">نزّل الملف</button>
+  </div>
+</section>
+
+<!-- DIFF -->
+<section class="card">
+  <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7h13M8 12h13M8 17h13M3.5 7h.01M3.5 12h.01M3.5 17h.01"/></svg><span data-i18n="diffH">كشف كسر التوافق بين نسختين</span></h3>
+  <p class="hint" data-i18n="diffHint">المواصفة المحلَّلة أعلاه هي «الجديدة». الصق «القديمة» هنا: عمليات/ردود/خصائص محذوفة، معاملات صارت مطلوبة، وأنواع تغيّرت = كسر توافق يوقف عملاءك.</p>
+  <label class="sr-only" for="oldSpec">Old OpenAPI JSON</label><textarea class="code" id="oldSpec" spellcheck="false" placeholder='{"openapi":"3.0.3", ... النسخة القديمة / old version}'></textarea>
+  <div class="row">
+    <button class="btn primary" id="diffBtn" type="button" data-i18n="runDiff">قارن واكشف الكسر</button>
+    <button class="btn" id="dlDiff" type="button" data-i18n="dlDiff">نزّل تقرير المقارنة JSON</button>
+  </div>
+  <div id="diffOut"><div class="empty" data-i18n="noDiff">لا مقارنة بعد.</div></div>
+</section>
+
+<!-- HOW + LOG -->
+<section class="card">
+  <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span data-i18n="howH">طريقة الاستخدام</span></h3>
+  <div id="howBody"></div>
+  <h4 data-i18n="logH">سجل الأحداث</h4>
+  <div class="log" id="eventLog"></div>
+</section>
+
+<footer>
+  <div class="credit" data-i18n="credit">المبرمج مرتضى</div>
+  <div>Programmer Mortada · Python OpenAPI Contract Studio</div>
+  <div data-i18n="footNote">أداة دفاعية لتحليل عقد واجهتك أنت — لا تتصل بأي API ولا ترسل طلبات.</div>
+</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<button id="sabounaBtn" type="button" aria-label="Sabouna AI" aria-haspopup="dialog" aria-expanded="false"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabounaPanel" role="dialog" aria-label="Sabouna AI">
+  <div class="sab-head">
+    <div class="sab-ball"><i></i><i></i></div>
+    <div style="flex:1"><strong>صابونة AI</strong><div class="sub" data-i18n="sabSub">مساعد المشروع — اسأل عن عقدك ولوحة التحكم</div></div>
+    <button class="btn" id="sabClose" type="button" aria-label="Close">✕</button>
+  </div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div class="chips" id="sabChips"></div>
+  <form class="sab-form" id="sabForm">
+    <input type="text" id="sabInput" autocomplete="off" aria-label="Sabouna AI" data-i18n-ph="sabPh" placeholder="اسأل صابونة…">
+    <button class="btn primary" type="submit" data-i18n="send">إرسال</button>
+  </form>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let lang=localStorage.getItem("oas-lang")||"ar";
+const T={
+ar:{title:"استوديو عقود واجهات بايثون OpenAPI",credit:"المبرمج مرتضى",tagline:"تحليل عقد حقيقي وتوليد كود بايثون",heroH:"افحص عقد الـAPI قبل أن يكسر عملاءك",heroP:"الصق مواصفة OpenAPI 3.x أو Swagger 2.0 بصيغة JSON حقيقية من مشروعك: نحسب درجة صحة شفافة، نكشف أخطاء العقد والمراجع المكسورة، نقارن نسختين لكشف كسر التوافق، ونولّد عميل بايثون وFastAPI واختبارات pytest جاهزة. مواصفتك وبيانات عقدك تبقى على جهازك؛ أسئلة صابونة العامة فقط تُرسل لموقع صابونة.",health:"درجة الصحة /100",dash:"لوحة التحكم الحية",noSpec:"لم تُحلَّل مواصفة بعد — الصق مواصفتك أو جرّب المثال.",byMethod:"العمليات حسب الطريقة",byTag:"العمليات حسب الوسم",emptyBars:"ستظهر الرسوم بعد التحليل",inputH:"مواصفة OpenAPI (JSON)",inputHint:"الصق JSON أو ارفع ملفاً. YAML غير مُحلَّل هنا بصدق — حوّله إلى JSON أولاً (مثلاً من Swagger UI: ‎/openapi.json). المثال زرّ تجريبي معلَن، وفيه أخطاء مقصودة لترى الكشف يعمل.",analyze:"حلّل العقد",sample:"جرّب مثالاً",upload:"ارفع ملف JSON",clear:"مسح",issuesH:"أخطاء العقد المكتشفة",issuesHint:"قواعد حقيقية: operationId مفقود/مكرر، معاملات مسار غير معلنة، مراجع $ref مكسورة، غياب ردود نجاح/خطأ، عمليات كتابة بلا أمان، مخططات بلا نوع. الخصم: خطأ −6، تحذير −2، ملاحظة −0.5.",allSev:"كل المستويات",sevError:"أخطاء فقط",sevWarn:"تحذيرات فقط",sevInfo:"ملاحظات فقط",noIssuesYet:"لا نتائج بعد — حلّل مواصفة أولاً.",explorerH:"مستكشف العمليات",searchPh:"ابحث في المسار أو الملخص أو الوسم…",allMethods:"كل الطرق",thMethod:"الطريقة",thPath:"المسار",thSummary:"الملخص",thAuth:"الأمان",thParams:"معاملات",thResp:"الردود",noOps:"لا عمليات بعد.",codeH:"توليد كود بايثون حقيقي",codeHint:"عميل requests بأنواع وتوقيعات من مخططك، هيكل FastAPI بنفس المسارات، واختبارات pytest عقدية تتحقق من رموز الرد المعلنة. التوكن من متغير بيئة API_TOKEN — لا يُكتب سرّ في الكود أبداً.",copy:"انسخ الكود",download:"نزّل الملف",diffH:"كشف كسر التوافق بين نسختين",diffHint:"المواصفة المحلَّلة أعلاه هي «الجديدة». الصق «القديمة» هنا: عمليات/ردود/خصائص محذوفة، معاملات صارت مطلوبة، وأنواع تغيّرت = كسر توافق يوقف عملاءك.",runDiff:"قارن واكشف الكسر",dlDiff:"نزّل تقرير المقارنة JSON",noDiff:"لا مقارنة بعد.",howH:"طريقة الاستخدام",logH:"سجل الأحداث",footNote:"أداة دفاعية لتحليل عقد واجهتك أنت — لا تتصل بأي API ولا ترسل طلبات.",sabSub:"مساعد المشروع — اسأل عن عقدك ولوحة التحكم",sabPh:"اسأل صابونة…",send:"إرسال",
+sevLbl:{error:"خطأ",warning:"تحذير",info:"ملاحظة"},breakingLbl:"كسر توافق",safeLbl:"آمن",thName:"الاسم",thIn:"الموضع",thType:"النوع",noResults:"لا نتائج مطابقة للبحث/الفلتر — امسح الفلتر لترى الكل.",results:(a,b)=>`عرض ${a} من ${b} عملية`,capped:n=>`… وعناصر أخرى (يُعرض أول ${n} لأداء الهاتف؛ صدّر التقرير للكل)`,kPaths:"مسارات",kOps:"عمليات",kSchemas:"مخططات",kDoc:"موثّقة %",kSec:"مؤمّنة %",kErr:"ردود خطأ %",kIssues:"مشاكل",kAvg:"متوسط معاملات",
+yes:"نعم",no:"لا",none:"—",untagged:"بلا وسم",scoreNote:(e,w,i)=>`الخصومات: ${e} خطأ ×6 + ${w} تحذير ×2 + ${i} ملاحظة ×0.5`,
+clean:"عقد نظيف — لا مشاكل مكتشفة بالقواعد الحالية. 🎉",shown:(a,b)=>`عرض ${a} من ${b} مشكلة`,
+detailParams:"المعاملات",detailReq:"جسم الطلب",detailResp:"الردود",detailTags:"الوسوم",required:"مطلوب",optional:"اختياري",
+noParams:"لا معاملات معلنة.",props:"خصائص المخطط",breaking:"كسر توافق",nonBreaking:"تغييرات آمنة",noChanges:"لا تغييرات عمليات/مخططات مكتشفة بين النسختين.",
+needSpec:"حلّل مواصفة صالحة أولاً.",needOld:"الصق المواصفة القديمة أولاً.",badJson:"JSON غير صالح: ",notOas:"ليست مواصفة OpenAPI/Swagger (لا مفتاح openapi/swagger). إن كان ملفك YAML حوّله إلى JSON أولاً.",
+analyzed:(t,n)=>`حُلّلت «${t}»: ${n} عملية.`,copied:"نُسخ إلى الحافظة ✓",copyFail:"تعذّر النسخ — حدّد النص يدوياً.",downloaded:"نُزّل الملف ✓",
+how:`<ol><li>احصل على JSON مواصفتك: من FastAPI على <code dir="ltr">/openapi.json</code>، أو صدّرها من Swagger Editor/Postman.</li><li>الصقها أو ارفعها ثم «حلّل العقد» — راجع درجة الصحة والمشاكل مرتبة بالخطورة.</li><li>انقر أي عملية في المستكشف لترى معاملاتها ومخططاتها.</li><li>نزّل <code dir="ltr">client.py</code> أو هيكل FastAPI أو اختبارات pytest، أو شغّل نفس التحليل من الطرفية: <code dir="ltr">python3 openapi_studio.py analyze spec.json --min-score 80</code></li><li>قبل إطلاق نسخة جديدة، الصق القديمة في قسم المقارنة — أي «كسر توافق» يعني عملاء سيتوقفون.</li></ol><p class="hint">حدود صادقة: JSON فقط (لا YAML)، المراجع الخارجية http لا تُجلَب، ولا نتصل بواجهتك ولا نرسل طلبات — تحليل عقد فقط. مواصفتك الأخيرة تُحفظ في متصفحك (localStorage) لتعود عند الفتح، وزر «مسح» يحذفها؛ أسئلة صابونة العامة فقط تُرسل لموقع صابونة، وبيانات عقدك لا تغادر جهازك.</p>`},
+en:{title:"Python OpenAPI Contract Studio",credit:"Programmer Mortada",tagline:"Real contract analysis & Python code generation",heroH:"Check your API contract before it breaks your clients",heroP:"Paste a real OpenAPI 3.x / Swagger 2.0 JSON spec from your project: transparent health score, contract errors and broken refs, breaking-change diff between two versions, and generated Python client, FastAPI stub and pytest contract tests. Your spec and contract data stay on your device; only general Sabouna questions go to the Sabouna site.",health:"Health score /100",dash:"Live dashboard",noSpec:"No spec analyzed yet — paste yours or try the sample.",byMethod:"Operations by method",byTag:"Operations by tag",emptyBars:"Charts appear after analysis",inputH:"OpenAPI spec (JSON)",inputHint:"Paste JSON or upload a file. YAML is honestly not parsed here — convert to JSON first (e.g. Swagger UI /openapi.json). The sample is a declared demo with intentional errors so you can see detection work.",analyze:"Analyze contract",sample:"Try a sample",upload:"Upload JSON file",clear:"Clear",issuesH:"Detected contract issues",issuesHint:"Real rules: missing/duplicate operationId, undeclared path params, broken $ref, missing success/error responses, unsecured mutating operations, typeless schemas. Deductions: error −6, warning −2, info −0.5.",allSev:"All severities",sevError:"Errors only",sevWarn:"Warnings only",sevInfo:"Info only",noIssuesYet:"No results yet — analyze a spec first.",explorerH:"Operations explorer",searchPh:"Search path, summary or tag…",allMethods:"All methods",thMethod:"Method",thPath:"Path",thSummary:"Summary",thAuth:"Auth",thParams:"Params",thResp:"Responses",noOps:"No operations yet.",codeH:"Generate real Python code",codeHint:"A requests client typed from your schema, a FastAPI stub with the same routes, and pytest contract tests asserting your declared status codes. Token comes from the API_TOKEN env var — no secret is ever written into code.",copy:"Copy code",download:"Download file",diffH:"Breaking-change detection between versions",diffHint:"The spec analyzed above is the NEW one. Paste the OLD one here: removed operations/responses/properties, parameters that became required, and changed types = breaking changes that stop your clients.",runDiff:"Compare & detect breaking",dlDiff:"Download diff report JSON",noDiff:"No comparison yet.",howH:"How to use",logH:"Event log",footNote:"A defensive tool for analyzing your own API contract — it never calls any API or sends requests.",sabSub:"Project assistant — ask about your contract & dashboard",sabPh:"Ask Sabouna…",send:"Send",
+sevLbl:{error:"error",warning:"warning",info:"info"},breakingLbl:"BREAKING",safeLbl:"OK",thName:"name",thIn:"in",thType:"type",noResults:"No results match the search/filter — clear it to see all.",results:(a,b)=>`Showing ${a} of ${b} operations`,capped:n=>`… and more (first ${n} shown for phone performance; export the report for all)`,kPaths:"Paths",kOps:"Operations",kSchemas:"Schemas",kDoc:"Documented %",kSec:"Secured %",kErr:"Error resp. %",kIssues:"Issues",kAvg:"Avg params",
+yes:"Yes",no:"No",none:"—",untagged:"untagged",scoreNote:(e,w,i)=>`Deductions: ${e} errors ×6 + ${w} warnings ×2 + ${i} info ×0.5`,
+clean:"Clean contract — no issues found by the current rules. 🎉",shown:(a,b)=>`Showing ${a} of ${b} issues`,
+detailParams:"Parameters",detailReq:"Request body",detailResp:"Responses",detailTags:"Tags",required:"required",optional:"optional",
+noParams:"No declared parameters.",props:"Schema properties",breaking:"Breaking changes",nonBreaking:"Safe changes",noChanges:"No operation/schema changes detected between the versions.",
+needSpec:"Analyze a valid spec first.",needOld:"Paste the old spec first.",badJson:"Invalid JSON: ",notOas:"Not an OpenAPI/Swagger document (no openapi/swagger key). If your file is YAML, convert it to JSON first.",
+analyzed:(t,n)=>`Analyzed “${t}”: ${n} operations.`,copied:"Copied to clipboard ✓",copyFail:"Copy failed — select the text manually.",downloaded:"File downloaded ✓",
+how:`<ol><li>Get your spec JSON: FastAPI serves it at <code>/openapi.json</code>, or export from Swagger Editor/Postman.</li><li>Paste or upload it, then “Analyze contract” — review the health score and issues by severity.</li><li>Click any operation in the explorer to see its parameters and schemas.</li><li>Download <code>client.py</code>, the FastAPI stub or pytest tests, or run the same analysis in a terminal: <code>python3 openapi_studio.py analyze spec.json --min-score 80</code></li><li>Before shipping a new version, paste the old one in the diff section — any “breaking change” means clients will stop working.</li></ol><p class="hint">Honest limits: JSON only (no YAML), external http refs are not fetched, and we never call your API or send requests — contract analysis only. Your last spec is saved in your browser (localStorage) and restored on open; “Clear” deletes it. Only general Sabouna questions go to the Sabouna site; your contract data never leaves your device.</p>`}};
+const t=k=>T[lang][k]??k;
+const METHODS=["get","post","put","patch","delete","head","options","trace"];
+let state={spec:null,ops:[],issues:[],report:null,selected:-1,tab:"client",diff:null};
+const events=[];
+function log(msg){events.unshift(new Date().toLocaleTimeString()+" — "+msg);$("eventLog").innerHTML=events.slice(0,30).map(e=>`<div>${esc(e)}</div>`).join("");}
+let toastTimer;function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3200);}
+
+const SAMPLE={openapi:"3.0.3",info:{title:"Baghdad Delivery API",version:"1.2.0",description:"Orders and couriers for Baghdad delivery"},servers:[{url:"https://api.example.iq/v1"}],security:[{bearerAuth:[]}],
+components:{securitySchemes:{bearerAuth:{type:"http",scheme:"bearer"}},schemas:{Order:{type:"object",required:["total_iqd"],properties:{id:{type:"integer"},total_iqd:{type:"number"},status:{type:"string",enum:["new","picked","delivered"]},address:{type:"string"}}},Courier:{type:"object",properties:{id:{type:"integer"},name:{type:"string"},available:{type:"boolean"}}},LegacyNote:{description:"intentionally typeless demo schema"}}},
+paths:{"/orders":{get:{operationId:"listOrders",summary:"List orders",tags:["Orders"],parameters:[{name:"limit",in:"query",schema:{type:"integer"}},{name:"status",in:"query",schema:{type:"string"}}],responses:{"200":{description:"OK"},"401":{description:"Unauthorized"}}},
+post:{summary:"Create order",tags:["Orders"],requestBody:{required:true,content:{"application/json":{schema:{$ref:"#/components/schemas/Order"}}}},responses:{"201":{description:"Created"}}}},
+"/orders/{order_id}":{get:{operationId:"listOrders",responses:{"200":{description:"OK"}}},delete:{operationId:"cancelOrder",summary:"Cancel order",tags:["Orders"],parameters:[{name:"order_id",in:"path",required:true,schema:{type:"integer"}}],responses:{"204":{description:"Cancelled"},"404":{description:"Not found"}}}},
+"/couriers":{get:{operationId:"listCouriers",summary:"List couriers",tags:["Couriers"],responses:{"200":{description:"OK"},"500":{description:"Server error"}}}}}};
+
+const asDict=v=>(v&&typeof v==="object"&&!Array.isArray(v))?v:{};
+const asList=v=>Array.isArray(v)?v:[];
+function resolveRef(spec,ref){if(typeof ref!=="string"||!ref.startsWith("#/"))return null;
+ let node=spec;for(const raw of ref.slice(2).split("/")){const part=raw.replace(/~1/g,"/").replace(/~0/g,"~");
+  if(Array.isArray(node)&&/^\d+$/.test(part)&&+part<node.length)node=node[+part];
+  else if(node&&typeof node==="object"&&Object.prototype.hasOwnProperty.call(node,part))node=node[part];
+  else return null;}return node;}
+function deref(spec,node){let seen=0;
+ while(node&&typeof node==="object"&&typeof node.$ref==="string"&&seen<10){
+  const target=resolveRef(spec,node.$ref);
+  if(!target||typeof target!=="object")return node;
+  const rest={...node};delete rest.$ref;node={...target,...rest};seen++;}
+ return node;}
+function getOps(spec){const ops=[];const paths=asDict(spec.paths);
+ for(const path of Object.keys(paths).sort()){const item=deref(spec,paths[path]);
+  if(!item||typeof item!=="object")continue;
+  const sharedRaw=item.parameters,shared=asList(sharedRaw);
+  for(const m of METHODS){const op=item[m];if(!op||typeof op!=="object")continue;
+   const raw=[...shared,...asList(op.parameters)];
+   const byKey=new Map();
+   for(const p0 of raw){const p=deref(spec,p0);
+    if(p&&typeof p==="object"&&p.name!=null)byKey.set(String(p.name)+"\0"+String(p.in),p);}
+   ops.push({method:m.toUpperCase(),path,op,parameters:[...byKey.values()],
+    paramsNotList:(sharedRaw!=null&&!Array.isArray(sharedRaw))||(op.parameters!=null&&!Array.isArray(op.parameters))});}}
+ return ops;}
+function collectRefs(spec){const out=[],stack=[spec];
+ while(stack.length){const node=stack.pop();
+  if(Array.isArray(node))for(const v of node)stack.push(v);
+  else if(node&&typeof node==="object")for(const[k,v]of Object.entries(node)){
+   if(k==="$ref"&&typeof v==="string")out.push(v);else stack.push(v);}}
+ return out;}
+function schemasOf(spec){const comp=asDict(spec.components).schemas;
+ if(comp&&typeof comp==="object"&&Object.keys(comp).length)return comp;
+ if(spec.definitions&&typeof spec.definitions==="object")return spec.definitions;
+ return (comp&&typeof comp==="object")?comp:{};}
+function securitySchemesOf(spec){const comp=asDict(spec.components).securitySchemes;
+ if(comp&&typeof comp==="object"&&Object.keys(comp).length)return comp;
+ return (spec.securityDefinitions&&typeof spec.securityDefinitions==="object")?spec.securityDefinitions:{};}
+function securityState(spec,op){const sec=op.security!==undefined?op.security:spec.security;
+ if(!Array.isArray(sec)||!sec.length)return{secured:false,undefined:[]};
+ const defined=securitySchemesOf(spec);let secured=false;const undef=[];
+ for(const entry of sec){if(!entry||typeof entry!=="object")continue;
+  for(const name of Object.keys(entry)){
+   if(Object.prototype.hasOwnProperty.call(defined,name))secured=true;
+   else if(!undef.includes(name))undef.push(name);}}
+ return{secured,undefined:undef};}
+function baseUrlOf(spec){const servers=asList(spec.servers);
+ if(servers[0]&&typeof servers[0]==="object"&&servers[0].url)return String(servers[0].url);
+ if(spec.host){const scheme=(asList(spec.schemes)[0])||"https";
+  return scheme+"://"+spec.host+(spec.basePath||"");}
+ return "https://api.example.com";}
+
+function analyze(spec){
+ const ops=getOps(spec),issues=[];
+ const add=(sev,where,ar,en)=>issues.push({severity:sev,where,message:lang==="ar"?ar:en,ar,en});
+ const info=asDict(spec.info);
+ if(!info.title)add("error","info","info.title مفقود","info.title is missing");
+ if(!info.version)add("error","info","info.version مفقود","info.version is missing");
+ if(!info.description)add("warning","info","info.description مفقود","info.description is missing");
+ if(!asList(spec.servers).length&&!spec.host)add("warning","servers","لا خوادم/host معلنة","no servers/host declared");
+ if(!ops.length)add("error","paths","لا عمليات تحت paths (الدرجة بسقف 40)","no operations found under paths (health capped at 40)");
+ const seen=new Map(),MUT=new Set(["POST","PUT","PATCH","DELETE"]);
+ let documented=0,securedN=0,withErr=0,paramTotal=0;
+ for(const e of ops){const where=e.method+" "+e.path,op=e.op;paramTotal+=e.parameters.length;
+  if(e.paramsNotList)add("warning",where,"parameters ليست قائمة (تُجاهَل)","parameters is not a list (ignored)");
+  const opId=op.operationId!=null?String(op.operationId):"";
+  if(!opId)add("warning",where,"operationId مفقود (مولّدات الكود ستخترع اسماً)","missing operationId (code generators will invent a name)");
+  else if(seen.has(opId))add("error",where,`operationId مكرر «${opId}» (أيضاً على ${seen.get(opId)})`,`duplicate operationId '${opId}' (also on ${seen.get(opId)})`);
+  else seen.set(opId,where);
+  if(op.summary||op.description)documented++;else add("warning",where,"summary/description مفقود","missing summary/description");
+  if(!asList(op.tags).length)add("info",where,"بلا وسوم (تجميع التوثيق سيكون مسطحاً)","no tags (docs grouping will be flat)");
+  if(op.deprecated)add("info",where,"العملية موسومة deprecated","operation is marked deprecated");
+  const inPath=new Set([...e.path.matchAll(/\{([^}/]+)\}/g)].map(m=>m[1]));
+  const declared=new Set(e.parameters.filter(p=>p.in==="path").map(p=>String(p.name)));
+  for(const n of inPath)if(!declared.has(n))add("error",where,`معامل المسار {${n}} غير معلن`,`path parameter {${n}} is not declared`);
+  for(const n of declared)if(!inPath.has(n))add("error",where,`معامل مسار معلن «${n}» ليس في المسار`,`declared path parameter '${n}' is not in the path`);
+  const codes=Object.keys(asDict(op.responses));
+  if(!codes.some(c=>c.startsWith("2")||c==="default"))add("error",where,"لا رد نجاح 2xx/default معلن","no 2xx/default success response declared");
+  if(codes.some(c=>c.startsWith("4")||c.startsWith("5")))withErr++;else add("warning",where,"لا رد خطأ 4xx/5xx معلن","no 4xx/5xx error response declared");
+  const sec=securityState(spec,op);
+  for(const name of sec.undefined)add("warning",where,`مخطط الأمان «${name}» غير معرّف`,`security scheme '${name}' is not defined`);
+  if(sec.secured)securedN++;else if(MUT.has(e.method))add("warning",where,"عملية كتابة بلا متطلب أمان","mutating operation has no security requirement");
+  if("requestBody" in op){const body=deref(spec,op.requestBody);
+   if(!body||typeof body!=="object"||!Object.keys(asDict(body.content)).length)
+    add("warning",where,"requestBody بلا content/schema","requestBody has no content/schema");}
+ }
+ const refs=collectRefs(spec);
+ for(const r of [...new Set(refs.filter(r=>r.startsWith("#/")&&resolveRef(spec,r)===null))].sort())
+  add("error",r,"مرجع $ref محلي مكسور (الهدف غير موجود)","broken local $ref (target does not exist)");
+ for(const r of [...new Set(refs.filter(r=>!r.startsWith("#/")))].sort())
+  add("info",r,"مرجع $ref خارجي غير قابل للتحقق محلياً","external $ref is not verified locally");
+ const schemas=schemasOf(spec);
+ for(const[name,sch]of Object.entries(schemas)){if(sch&&typeof sch==="object"&&!["type","properties","$ref","allOf","anyOf","oneOf","enum","items"].some(k=>k in sch))
+  add("warning","schema "+name,"مخطط بلا type/properties/تركيب","schema declares no type/properties/composition");}
+ const W={error:6,warning:2,info:.5};
+ let score=Math.max(0,100-issues.reduce((s,i)=>s+W[i.severity],0));
+ if(!ops.length)score=Math.min(score,40);
+ const n=Math.max(ops.length,1);
+ const byMethod=Object.create(null),byTag=Object.create(null);
+ for(const e of ops){byMethod[e.method]=(byMethod[e.method]||0)+1;
+  const tags=asList(e.op.tags).filter(x=>typeof x==="string"&&x);
+  for(const tg of (tags.length?tags:[t("untagged")]))byTag[tg]=(byTag[tg]||0)+1;}
+ return{ops,issues,report:{title:info.title?String(info.title):"—",version:info.version?String(info.version):"—",openapi:spec.openapi||spec.swagger,
+  paths:Object.keys(asDict(spec.paths)).length,operations:ops.length,schemas:Object.keys(schemas).length,
+  documented_pct:+(100*documented/n).toFixed(1),secured_pct:+(100*securedN/n).toFixed(1),
+  error_responses_pct:+(100*withErr/n).toFixed(1),avg_params:+(paramTotal/n).toFixed(2),
+  health_score:+score.toFixed(1),byMethod,byTag,
+  counts:{error:issues.filter(i=>i.severity==="error").length,warning:issues.filter(i=>i.severity==="warning").length,info:issues.filter(i=>i.severity==="info").length}}};
+}
+
+const KPI_ICONS=['<path d="M4 6h16M4 12h16M4 18h10"/>','<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>','<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/>','<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/>','<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/>','<path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>','<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>','<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'];
+const REDUCED=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+let animEpoch=0;
+function animateNum(el,target,suffix="",decimals=null){
+ const dec=decimals!==null?decimals:(Number.isInteger(target)?0:1);
+ if(REDUCED){el.textContent=target.toFixed(dec)+suffix;return;}
+ const epoch=animEpoch,start=performance.now();
+ function step(now){if(epoch!==animEpoch)return;
+  const p=Math.min(1,(now-start)/800),v=target*(1-Math.pow(1-p,3));
+  el.textContent=v.toFixed(dec)+suffix;if(p<1&&el.isConnected!==false)requestAnimationFrame(step);}
+ requestAnimationFrame(step);}
+const METHOD_COLORS={GET:"#38bdf8",POST:"#34d399",PUT:"#fbbf24",PATCH:"#a78bfa",DELETE:"#fb7185",HEAD:"#94a3b8",OPTIONS:"#94a3b8",TRACE:"#94a3b8"};
+function renderDashboard(){
+ const r=state.report,kpis=$("kpis");
+ const labels=[t("kPaths"),t("kOps"),t("kSchemas"),t("kDoc"),t("kSec"),t("kErr"),t("kIssues"),t("kAvg")];
+ if(!r){animEpoch++;$("scoreNum").textContent="—";$("scoreRing").style.strokeDashoffset=339.3;
+  $("specMeta").textContent=t("noSpec");$("scoreNote").textContent="";
+  kpis.innerHTML=labels.map((l,i)=>`<div class="kpi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${KPI_ICONS[i]}</svg><div class="v">—</div><div class="l">${esc(l)}</div></div>`).join("");
+  $("methodBars").innerHTML=`<div class="empty">${esc(t("emptyBars"))}</div>`;
+  $("tagBars").innerHTML=`<div class="empty">${esc(t("emptyBars"))}</div>`;return;}
+ animateNum($("scoreNum"),r.health_score,"",1);
+ $("scoreRing").style.strokeDashoffset=(339.3*(1-r.health_score/100)).toFixed(1);
+ $("specMeta").textContent=`${r.title} · v${r.version} · OpenAPI ${r.openapi}`;
+ $("scoreNote").textContent=t("scoreNote")(r.counts.error,r.counts.warning,r.counts.info);
+ const items=[[labels[0],r.paths,0],[labels[1],r.operations,0],[labels[2],r.schemas,0],
+  [labels[3],r.documented_pct,1],[labels[4],r.secured_pct,1],[labels[5],r.error_responses_pct,1],
+  [labels[6],state.issues.length,0],[labels[7],r.avg_params,2]];
+ kpis.innerHTML=items.map((it,i)=>`<div class="kpi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${KPI_ICONS[i]}</svg><div class="v" data-v="${it[1]}" data-dec="${it[2]}">0</div><div class="l">${esc(it[0])}</div></div>`).join("");
+ kpis.querySelectorAll(".v").forEach(el=>animateNum(el,parseFloat(el.dataset.v),"",+el.dataset.dec));
+ const bars=(obj,el,colored)=>{const entries=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,24);
+  const max=Math.max(...entries.map(e=>e[1]),1);
+  el.innerHTML=entries.length?entries.map(([k,v])=>`<div class="bar-row"><span>${esc(k)}</span><div class="bar-track"><div class="bar-fill" style="width:0%${colored&&METHOD_COLORS[k]?`;background:${METHOD_COLORS[k]}`:""}" data-w="${(100*v/max).toFixed(1)}"></div></div><strong>${v}</strong></div>`).join(""):`<div class="empty">${esc(t("noOps"))}</div>`;
+  requestAnimationFrame(()=>el.querySelectorAll(".bar-fill").forEach(f=>f.style.width=f.dataset.w+"%"));};
+ bars(r.byMethod,$("methodBars"),true);bars(r.byTag,$("tagBars"),false);
+}
+const LIST_CAP=300;
+function renderIssues(){
+ const box=$("issues");if(!state.report){box.innerHTML=`<div class="empty">${esc(t("noIssuesYet"))}</div>`;$("issueCount").textContent="";return;}
+ const sev=$("sevFilter").value;
+ const list=state.issues.filter(i=>sev==="all"||i.severity===sev);
+ $("issueCount").textContent=t("shown")(list.length,state.issues.length);
+ if(!state.issues.length){box.innerHTML=`<div class="empty">${esc(t("clean"))}</div>`;return;}
+ box.innerHTML=list.length?list.slice(0,LIST_CAP).map(i=>`<div class="issue"><span class="sev sev-${i.severity}">${esc(t("sevLbl")[i.severity])}</span><div><code>${esc(i.where)}</code><div>${esc(lang==="ar"?i.ar:i.en)}</div></div></div>`).join("")
+  +(list.length>LIST_CAP?`<div class="empty">${esc(t("capped")(LIST_CAP))}</div>`:"")
+  :`<div class="empty">${esc(t("shown")(0,state.issues.length))}</div>`;
+}
+function schemaProps(spec,schema,depth=0){
+ if(!schema||typeof schema!=="object"||depth>3)return[];
+ if(typeof schema.$ref==="string"){const target=resolveRef(spec,schema.$ref);return target?schemaProps(spec,target,depth+1):[];}
+ const out=[],seen=new Set();
+ const addProps=sc=>{const req=asList(sc.required);
+  for(const[name,s]of Object.entries(asDict(sc.properties))){
+   if(seen.has(name))continue;seen.add(name);
+   out.push({name,type:(s&&typeof s==="object"&&(s.type||(typeof s.$ref==="string"?s.$ref.split("/").pop():null)))||"?",required:req.includes(name)});}};
+ if(schema.properties)addProps(schema);
+ for(const key of["allOf","anyOf","oneOf"])for(const sub of asList(schema[key]))
+  for(const p of schemaProps(spec,sub,depth+1))if(!seen.has(p.name)){seen.add(p.name);out.push(p);}
+ if(!out.length&&schema.items)return schemaProps(spec,schema.items,depth+1);
+ return out;}
+function contentSchema(spec,holder){
+ // holder: requestBody/response object (OpenAPI3 content or Swagger schema)
+ const h=deref(spec,holder);
+ if(!h||typeof h!=="object")return null;
+ const content=asDict(h.content);
+ const keys=Object.keys(content);
+ if(keys.length){const pref=keys.find(k=>k.includes("json"))||keys[0];
+  return asDict(content[pref]).schema||null;}
+ return h.schema||null;}
+function renderOps(){
+ const body=$("opsBody"),q=$("opSearch").value.trim().toLowerCase();
+ const mfEl=$("methodFilter");const present=[...new Set(state.ops.map(e=>e.method))];
+ let mf=mfEl.value;if(mf!=="all"&&!present.includes(mf))mf="all";
+ mfEl.innerHTML=`<option value="all">${esc(t("allMethods"))}</option>`+present.map(m=>`<option ${m===mf?"selected":""}>${m}</option>`).join("");
+ mfEl.value=mf;
+ if(!state.ops.length){body.innerHTML=`<tr><td colspan="6" class="empty">${esc(t("noOps"))}</td></tr>`;$("opDetail").innerHTML="";$("opsCount").textContent="";return;}
+ const rows=state.ops.map((e,idx)=>({e,idx})).filter(({e})=>
+  (mf==="all"||e.method===mf)&&(!q||(e.path+" "+(e.op.summary||"")+" "+(e.op.description||"")+" "+(e.op.operationId||"")+" "+asList(e.op.tags).join(" ")).toLowerCase().includes(q)));
+ $("opsCount").textContent=t("results")(rows.length,state.ops.length);
+ if(rows.length&&!rows.some(r=>r.idx===state.selected))state.selected=rows[0].idx;
+ body.innerHTML=rows.length?rows.slice(0,LIST_CAP).map(({e,idx})=>{
+  const sec=securityState(state.spec,e.op).secured;
+  return`<tr data-idx="${idx}" tabindex="0" aria-selected="${idx===state.selected}" class="${idx===state.selected?"sel":""}"><td><span class="method m-${e.method}">${e.method}</span></td><td dir="ltr" style="text-align:left"><code>${esc(e.path)}</code></td><td>${esc(e.op.summary||e.op.description||t("none"))}</td><td>${sec?"🔒 "+esc(t("yes")):esc(t("no"))}</td><td>${e.parameters.length}</td><td dir="ltr">${esc(Object.keys(asDict(e.op.responses)).join(", ")||t("none"))}</td></tr>`;}).join("")
+   +(rows.length>LIST_CAP?`<tr><td colspan="6" class="empty">${esc(t("capped")(LIST_CAP))}</td></tr>`:"")
+  :`<tr><td colspan="6" class="empty">${esc(t("noResults"))}</td></tr>`;
+ const pick=tr=>{state.selected=+tr.dataset.idx;renderOps();};
+ body.querySelectorAll("tr[data-idx]").forEach(tr=>{
+  tr.addEventListener("click",()=>pick(tr));
+  tr.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();pick(tr);}});});
+ if(rows.length)renderDetail();else $("opDetail").innerHTML="";
+}
+function renderDetail(){
+ const box=$("opDetail"),e=state.ops[state.selected];
+ if(!e){box.innerHTML="";return;}
+ const paramType=p=>{const sc=asDict(p.schema);
+  return sc.type||p.type||(typeof sc.$ref==="string"?sc.$ref.split("/").pop():"?");};
+ const params=e.parameters.length?`<div class="tablewrap"><table class="detail-table"><thead><tr><th scope="col">${esc(t("thName"))}</th><th scope="col">${esc(t("thIn"))}</th><th scope="col">${esc(t("thType"))}</th><th scope="col"></th></tr></thead><tbody>${
+  e.parameters.map(p=>`<tr><td dir="ltr"><code>${esc(p.name)}</code></td><td>${esc(p.in||"")}</td><td>${esc(paramType(p))}</td><td>${p.required||p.in==="path"?esc(t("required")):esc(t("optional"))}</td></tr>`).join("")}</tbody></table></div>`
+  :`<div class="empty">${esc(t("noParams"))}</div>`;
+ let bodyHtml="";
+ const bodyParam=e.parameters.find(p=>p.in==="body");
+ const reqSchema=e.op.requestBody?contentSchema(state.spec,e.op.requestBody)
+  :(bodyParam?bodyParam.schema:null);
+ if(reqSchema){const props=schemaProps(state.spec,reqSchema);
+  bodyHtml=`<h4>${esc(t("detailReq"))}</h4>`+(props.length?props.map(p=>`<span class="pill" dir="ltr">${esc(p.name)}: ${esc(p.type)}${p.required?" *":""}</span>`).join("")
+   :`<span class="pill" dir="ltr">${esc((typeof reqSchema.$ref==="string"&&reqSchema.$ref)||reqSchema.type||"schema")}</span>`);}
+ const resp=Object.entries(asDict(e.op.responses)).map(([code,r0])=>{
+  const r=deref(state.spec,r0)||{};
+  const props=schemaProps(state.spec,contentSchema(state.spec,r));
+  return`<span class="pill" dir="ltr"><strong>${esc(code)}</strong> ${esc(r.description||"")}${props.length?" · "+props.map(p=>esc(p.name)+": "+esc(p.type)).join(", "):""}</span>`;}).join("");
+ const tags=asList(e.op.tags).filter(x=>typeof x==="string");
+ box.innerHTML=`<h4><span class="method m-${e.method}">${e.method}</span> <code dir="ltr">${esc(e.path)}</code> ${esc(e.op.summary||e.op.description||"")}</h4>
+  <div>${tags.length?tags.map(tg=>`<span class="pill">${esc(tg)}</span>`).join(""):`<span class="pill">${esc(t("untagged"))}</span>`}${e.op.operationId?`<span class="pill" dir="ltr">${esc(e.op.operationId)}</span>`:""}</div>
+  <h4>${esc(t("detailParams"))}</h4>${params}${bodyHtml}<h4>${esc(t("detailResp"))}</h4><div>${resp||esc(t("none"))}</div>`;
+}
+
+const PYT={integer:"int",number:"float",boolean:"bool",string:"str",array:"list",object:"dict",file:"bytes"};
+const PY_KEYWORDS=new Set("False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" "));
+const safeName=s=>{let n=String(s).replace(/[^0-9a-zA-Z_]/g,"_")||"param";
+ if(/^\d/.test(n))n="_"+n; if(PY_KEYWORDS.has(n))n+="_"; return n;};
+const pyStr=s=>JSON.stringify(String(s)); // valid Python string literal, injection-safe
+const oneLine=s=>String(s??"").replace(/\s+/g," ").trim();
+function funcName(e){const id=e.op.operationId!=null?String(e.op.operationId):"";
+ if(id){const n=id.replace(/[^0-9a-zA-Z_]/g,"_").replace(/([a-z0-9])([A-Z])/g,"$1_$2").toLowerCase().replace(/^_+|_+$/g,"");
+  if(n)return safeName(n);}
+ const slug=e.path.replace(/[^0-9a-zA-Z]+/g,"_").replace(/^_+|_+$/g,"").toLowerCase();
+ return safeName(slug?e.method.toLowerCase()+"_"+slug:e.method.toLowerCase());}
+function paramTypeOf(p){const sc=asDict(p.schema);return sc.type||p.type||null;}
+function opArgs(e){
+ const groups={path:[],query:[],header:[],cookie:[],formData:[]};
+ for(const p of e.parameters)if(groups[p.in])groups[p.in].push(p);
+ const specs=[]; // {orig,type,required,where}
+ const declaredPath=new Set(groups.path.map(p=>String(p.name)));
+ for(const m of e.path.matchAll(/\{([^}/]+)\}/g))
+  if(!declaredPath.has(m[1]))specs.push({orig:m[1],type:"str",required:true,where:"path"});
+ for(const where of["path","query","header","cookie","formData"])
+  for(const p of groups[where])specs.push({orig:String(p.name),
+   type:PYT[paramTypeOf(p)]||"str",required:!!(p.required||where==="path"),where,
+   rawType:paramTypeOf(p)});
+ const hasBody=!!e.op.requestBody||e.parameters.some(p=>p.in==="body");
+ // dedupe sanitized argument names
+ const taken=new Set(),nameMap=new Map();
+ for(const a of specs){let cand=safeName(a.orig),base=cand,k=2;
+  while(taken.has(cand))cand=base+"_"+(k++);
+  taken.add(cand);a.arg=cand;if(!nameMap.has(a.orig))nameMap.set(a.orig,cand);}
+ let bodyName=null;
+ if(hasBody){bodyName="body";let k=2;while(taken.has(bodyName))bodyName="body_"+(k++);taken.add(bodyName);}
+ const argList=[...specs.filter(a=>a.required).map(a=>`${a.arg}: ${a.type}`),
+  ...specs.filter(a=>!a.required).map(a=>`${a.arg}: ${a.type} | None = None`),
+  ...(hasBody?[`${bodyName}: dict | None = None`]:[])];
+ return{specs,groups,hasBody,bodyName,nameMap,argList};}
+function urlExpr(e,nameMap){
+ const parts=e.path.split(/(\{[^}/]+\})/g).filter(x=>x!=="").map(seg=>{
+  const m=seg.match(/^\{([^}/]+)\}$/);
+  return m?`str(${nameMap.get(m[1])||safeName(m[1])})`:pyStr(seg);});
+ return parts.length?parts.join(" + "):"''";}
+function apiKeyHeaderOf(spec){for(const scheme of Object.values(securitySchemesOf(spec)))
+ if(scheme&&typeof scheme==="object"&&scheme.type==="apiKey"&&scheme.in==="header"&&scheme.name)
+  return String(scheme.name);return null;}
+function genClient(spec,ops){
+ const info=asDict(spec.info),keyHeader=apiKeyHeaderOf(spec);
+ const L=[`# Generated client for ${oneLine(info.title||"API")} ${oneLine(info.version||"")}`,
+ "# Generated by Python OpenAPI Contract Studio — Programmer Mortada.",
+ "# Token is read from the API_TOKEN environment variable; never hard-code it.",
+ "from __future__ import annotations","","import os","","import requests","",
+ `BASE_URL = os.environ.get("API_BASE_URL", ${pyStr(baseUrlOf(spec))})`,"","",
+ "def _headers(extra=None) -> dict:",'    token = os.environ.get("API_TOKEN", "")',
+ keyHeader?`    headers = {${pyStr(keyHeader)}: token} if token else {}`
+  :'    headers = {"Authorization": f"Bearer {token}"} if token else {}',
+ "    if extra:","        headers.update(extra)","    return headers"];
+ const used=new Set(["requests","os","_headers","BASE_URL"]);
+ for(const e of ops){let name=funcName(e),baseName=name,k=2;
+  while(used.has(name))name=baseName+"_"+(k++);used.add(name);
+  const{specs,groups,hasBody,bodyName,nameMap,argList}=opArgs(e);
+  const dictOf=list=>list.length?`{${list.map(p=>`${pyStr(p.name)}: ${nameMap.get(String(p.name))}`).join(", ")}}`:null;
+  L.push("","",`def ${name}(${argList.join(", ")}) -> requests.Response:`,
+   `    ${pyStr(oneLine(e.op.summary||e.method+" "+e.path))}`,
+   `    url = BASE_URL.rstrip("/") + ${urlExpr(e,nameMap)}`,
+   groups.query.length?`    params = {k: v for k, v in ${dictOf(groups.query)}.items() if v is not None}`:"    params = None",
+   groups.header.length?`    extra_headers = {k: str(v) for k, v in ${dictOf(groups.header)}.items() if v is not None}`:"    extra_headers = None");
+  let call=`    return requests.request(${pyStr(e.method)}, url, params=params, headers=_headers(extra_headers)`;
+  if(groups.cookie.length)call+=`, cookies={k: str(v) for k, v in ${dictOf(groups.cookie)}.items() if v is not None}`;
+  if(hasBody)call+=`, json=${bodyName}`;
+  const dataP=groups.formData.filter(p=>paramTypeOf(p)!=="file");
+  const fileP=groups.formData.filter(p=>paramTypeOf(p)==="file");
+  if(dataP.length)call+=`, data={k: v for k, v in ${dictOf(dataP)}.items() if v is not None}`;
+  if(fileP.length)call+=`, files={k: v for k, v in ${dictOf(fileP)}.items() if v is not None}`;
+  L.push(call+", timeout=30)");}
+ return L.join("\n")+"\n";}
+function genFastapi(spec,ops){
+ const info=asDict(spec.info);
+ const rootPath=spec.basePath?`, root_path=${pyStr(spec.basePath)}`:"";
+ const L=[`# FastAPI stub for ${oneLine(info.title||"API")} ${oneLine(info.version||"")} — generated by`,
+ "# Python OpenAPI Contract Studio (Programmer Mortada). Fill in the TODO bodies;",
+ "# routes, params and status codes already match your contract.",
+ "from fastapi import FastAPI, Header, Cookie, HTTPException","",
+ `app = FastAPI(title=${pyStr(info.title||"API")}, version=${pyStr(info.version||"0.1.0")}${rootPath})`];
+ const used=new Set(["app","FastAPI","Header","Cookie","HTTPException"]);
+ for(const e of ops){let name=funcName(e),baseName=name,k=2;
+  while(used.has(name))name=baseName+"_"+(k++);used.add(name);
+  const{specs,hasBody,bodyName,nameMap}=opArgs(e);
+  const args=[...specs.filter(a=>a.required).map(a=>
+     a.where==="header"?`${a.arg}: ${a.type} = Header(...)`
+     :a.where==="cookie"?`${a.arg}: ${a.type} = Cookie(...)`:`${a.arg}: ${a.type}`),
+   ...specs.filter(a=>!a.required).map(a=>
+     a.where==="header"?`${a.arg}: ${a.type} | None = Header(default=None)`
+     :a.where==="cookie"?`${a.arg}: ${a.type} | None = Cookie(default=None)`
+     :`${a.arg}: ${a.type} | None = None`),
+   ...(hasBody?[`${bodyName}: dict | None = None`]:[])];
+  const codes=Object.keys(asDict(e.op.responses)).filter(c=>/^\d{3}$/.test(c)&&c.startsWith("2"));
+  const route=e.path.replace(/\{([^}/]+)\}/g,(m,v)=>"{"+(nameMap.get(v)||safeName(v))+"}");
+  L.push("","",`@app.${e.method.toLowerCase()}(${pyStr(route)}${codes.length?", status_code="+codes[0]:""})`,
+   `def ${name}(${args.join(", ")}):`,
+   `    ${pyStr(oneLine(e.op.summary||e.method+" "+e.path))}`,
+   `    # TODO: implement this operation for real`,
+   `    raise HTTPException(status_code=501, detail="not implemented yet")`);}
+ return L.join("\n")+"\n";}
+function genPytest(spec,ops){
+ const L=["# Contract tests generated by Python OpenAPI Contract Studio (Programmer Mortada).",
+ "# They assert your live API answers with a status code your own spec declares.",
+ "# Mutating operations (POST/PUT/PATCH/DELETE) are SKIPPED by default so tests",
+ "# never create or delete real data; set CONTRACT_ALLOW_MUTATING=1 to run them.",
+ "# Set API_BASE_URL / API_TOKEN in the environment.",
+ "import os","","import pytest","import requests","",
+ `BASE_URL = os.environ.get("API_BASE_URL", ${pyStr(baseUrlOf(spec))})`,
+ 'HEADERS = {"Authorization": f"Bearer {os.environ[\'API_TOKEN\']}"} if os.environ.get("API_TOKEN") else {}',
+ 'ALLOW_MUTATING = os.environ.get("CONTRACT_ALLOW_MUTATING") == "1"'];
+ const used=new Set();
+ for(const e of ops){let name="test_"+funcName(e),baseName=name,k=2;
+  while(used.has(name))name=baseName+"_"+(k++);used.add(name);
+  const codes=Object.keys(asDict(e.op.responses)).filter(c=>/^\d{3}$/.test(c));
+  const url=e.path.replace(/\{[^}/]+\}/g,"1");
+  const mutating=["POST","PUT","PATCH","DELETE"].includes(e.method);
+  L.push("","",`def ${name}():`,
+   `    ${pyStr(e.method+" "+e.path+" must answer with a declared status code.")}`);
+  if(mutating)L.push(`    if not ALLOW_MUTATING:`,
+   `        pytest.skip("mutating operation skipped; set CONTRACT_ALLOW_MUTATING=1 to run")`);
+  L.push(`    resp = requests.request(${pyStr(e.method)}, BASE_URL.rstrip("/") + ${pyStr(url)}, headers=HEADERS, timeout=30)`,
+   codes.length?`    assert resp.status_code in {${codes.join(", ")}}`
+    :"    assert resp.status_code < 500  # spec declares no numeric responses");}
+ if(!ops.length)L.push("","","def test_no_operations():","    pytest.skip('spec has no operations')");
+ return L.join("\n")+"\n";}
+const GEN={client:genClient,fastapi:genFastapi,pytest:genPytest};
+const GEN_FILE={client:"client.py",fastapi:"app.py",pytest:"test_contract.py"};
+function renderCode(){
+ $("codeOut").textContent=state.spec?GEN[state.tab](state.spec,state.ops)
+  :(lang==="ar"?"# حلّل مواصفة أولاً لتوليد الكود":"# Analyze a spec first to generate code");
+ document.querySelectorAll("#codeTabs .tab").forEach(b=>{
+  b.classList.toggle("on",b.dataset.tab===state.tab);
+  b.setAttribute("aria-selected",b.dataset.tab===state.tab?"true":"false");});
+}
+function paramTypeJS(p){const sc=asDict(p.schema);
+ return sc.type||p.type||(typeof sc.$ref==="string"?sc.$ref.split("/").pop():null);}
+function bodyRequired(spec,e){const body=deref(spec,e.op.requestBody);
+ return !!((body&&typeof body==="object"&&body.required)
+  ||e.parameters.some(p=>p.in==="body"&&p.required));}
+function diffSpecs(oldSpec,newSpec){
+ const key=e=>e.method+" "+e.path;
+ const oldOps=new Map(getOps(oldSpec).map(e=>[key(e),e])),newOps=new Map(getOps(newSpec).map(e=>[key(e),e]));
+ const breaking=[],safe=[];
+ const B=(ar,en)=>{if(!breaking.some(x=>x.en===en))breaking.push({ar,en});};
+ const S=(ar,en)=>{if(!safe.some(x=>x.en===en))safe.push({ar,en});};
+ for(const k of [...oldOps.keys()].filter(k=>!newOps.has(k)).sort())
+  B(`حُذفت عملية ${k}`,`removed operation ${k}`);
+ for(const k of [...newOps.keys()].filter(k=>!oldOps.has(k)).sort())
+  S(`أُضيفت عملية ${k}`,`added operation ${k}`);
+ if(baseUrlOf(oldSpec)!==baseUrlOf(newSpec))
+  B(`تغيّر عنوان الخادم الأساسي ${baseUrlOf(oldSpec)} ← ${baseUrlOf(newSpec)}`,
+    `server base URL changed ${baseUrlOf(oldSpec)} -> ${baseUrlOf(newSpec)}`);
+ for(const k of [...oldOps.keys()].filter(k=>newOps.has(k)).sort()){
+  const o=oldOps.get(k),n=newOps.get(k);
+  const pkey=p=>String(p.name)+"\0"+String(p.in);
+  const oldP=new Map(o.parameters.map(p=>[pkey(p),p]));
+  const newP=new Map(n.parameters.map(p=>[pkey(p),p]));
+  const oldByName=new Map(o.parameters.map(p=>[String(p.name),p]));
+  for(const[pk,p]of [...newP.entries()].sort()){
+   const name=String(p.name);
+   if(!oldP.has(pk)){
+    if(oldByName.has(name))B(`${k}: المعامل «${name}» انتقل ${oldByName.get(name).in} ← ${p.in}`,
+      `${k}: parameter '${name}' moved ${oldByName.get(name).in} -> ${p.in}`);
+    else if(p.required||p.in==="path")B(`${k}: معامل مطلوب جديد «${name}» (${p.in})`,
+      `${k}: new required parameter '${name}' (${p.in})`);
+    else S(`${k}: أُضيف معامل اختياري «${name}»`,`${k}: optional parameter '${name}' added`);
+   }else{const op0=oldP.get(pk);
+    if(p.required&&!op0.required)B(`${k}: المعامل «${name}» صار مطلوباً`,`${k}: parameter '${name}' became required`);
+    if(op0.required&&!p.required)S(`${k}: المعامل «${name}» لم يعد مطلوباً`,`${k}: parameter '${name}' is no longer required`);
+    if(paramTypeJS(op0)!==paramTypeJS(p))B(`${k}: نوع المعامل «${name}» تغيّر ${paramTypeJS(op0)} ← ${paramTypeJS(p)}`,
+      `${k}: parameter '${name}' type ${paramTypeJS(op0)} -> ${paramTypeJS(p)}`);}}
+  for(const[pk,p]of [...oldP.entries()].sort())
+   if(!newP.has(pk)&&![...newP.values()].some(x=>String(x.name)===String(p.name)))
+    B(`${k}: حُذف المعامل «${p.name}» (${p.in})`,`${k}: parameter '${p.name}' (${p.in}) removed`);
+  if(bodyRequired(newSpec,n)&&!bodyRequired(oldSpec,o))
+   B(`${k}: جسم الطلب صار مطلوباً`,`${k}: request body became required`);
+  const oldResp=new Set(Object.keys(asDict(o.op.responses))),newResp=new Set(Object.keys(asDict(n.op.responses)));
+  for(const c of [...oldResp].filter(c=>!newResp.has(c)).sort())B(`${k}: حُذف الرد ${c}`,`${k}: response ${c} removed`);
+  for(const c of [...newResp].filter(c=>!oldResp.has(c)).sort())S(`${k}: أُضيف الرد ${c}`,`${k}: response ${c} added`);
+ }
+ const oldSch=schemasOf(oldSpec),newSch=schemasOf(newSpec);
+ for(const name of Object.keys(oldSch).filter(n=>!Object.prototype.hasOwnProperty.call(newSch,n)).sort())
+  B(`حُذف مخطط ${name}`,`removed schema ${name}`);
+ for(const name of Object.keys(newSch).filter(n=>!Object.prototype.hasOwnProperty.call(oldSch,n)).sort())
+  S(`أُضيف مخطط ${name}`,`added schema ${name}`);
+ for(const name of Object.keys(oldSch).filter(n=>Object.prototype.hasOwnProperty.call(newSch,n)).sort()){
+  const oS=asDict(oldSch[name]),nS=asDict(newSch[name]);
+  const oldProps=asDict(oS.properties),newProps=asDict(nS.properties);
+  const oldReq=new Set(asList(oS.required)),newReq=new Set(asList(nS.required));
+  for(const prop of Object.keys(oldProps).filter(p=>!Object.prototype.hasOwnProperty.call(newProps,p)).sort())
+   B(`مخطط ${name}: حُذفت الخاصية «${prop}»`,`schema ${name}: property '${prop}' removed`);
+  for(const prop of Object.keys(newProps).filter(p=>!Object.prototype.hasOwnProperty.call(oldProps,p)).sort())
+   if(newReq.has(prop))B(`مخطط ${name}: خاصية مطلوبة جديدة «${prop}»`,`schema ${name}: new required property '${prop}'`);
+   else S(`مخطط ${name}: أُضيفت الخاصية «${prop}»`,`schema ${name}: property '${prop}' added`);
+  for(const prop of Object.keys(oldProps).filter(p=>Object.prototype.hasOwnProperty.call(newProps,p)).sort()){
+   const oT=asDict(oldProps[prop]).type,nT=asDict(newProps[prop]).type;
+   if(oT!==nT)B(`مخطط ${name}: نوع الخاصية «${prop}» تغيّر ${oT} ← ${nT}`,
+     `schema ${name}: property '${prop}' type ${oT} -> ${nT}`);
+   if(newReq.has(prop)&&!oldReq.has(prop))
+    B(`مخطط ${name}: الخاصية «${prop}» صارت مطلوبة`,`schema ${name}: property '${prop}' became required`);
+   const oE=asList(asDict(oldProps[prop]).enum),nE=asList(asDict(newProps[prop]).enum);
+   for(const v of oE)if(!nE.includes(v))
+    B(`مخطط ${name}: حُذفت قيمة enum «${v}» من «${prop}»`,
+      `schema ${name}: property '${prop}' enum value ${JSON.stringify(v)} removed`);}}
+ return{breaking,safe};}
+function renderDiff(){
+ const box=$("diffOut");if(!state.diff){box.innerHTML=`<div class="empty">${esc(t("noDiff"))}</div>`;return;}
+ const d=state.diff;
+ if(!d.breaking.length&&!d.safe.length){box.innerHTML=`<div class="empty">${esc(t("noChanges"))}</div>`;return;}
+ const list=(items,sev)=>items.slice(0,LIST_CAP).map(i=>`<div class="issue"><span class="sev sev-${sev}">${esc(sev==="error"?t("breakingLbl"):t("safeLbl"))}</span><div>${esc(lang==="ar"?i.ar:i.en)}</div></div>`).join("")
+  +(items.length>LIST_CAP?`<div class="empty">${esc(t("capped")(LIST_CAP))}</div>`:"");
+ box.innerHTML=`<h4>${esc(t("breaking"))} (${d.breaking.length})</h4>${list(d.breaking,"error")||`<div class="empty">✓</div>`}
+  <h4>${esc(t("nonBreaking"))} (${d.safe.length})</h4>${list(d.safe,"info")||`<div class="empty">—</div>`}`;
+}
+
+function parseSpec(text){
+ let data;try{data=JSON.parse(text);}catch(e){throw new Error(t("badJson")+e.message);}
+ if(!data||typeof data!=="object"||(!data.openapi&&!data.swagger))throw new Error(t("notOas"));
+ return data;}
+function runAnalyze(spec,source){
+ const res=analyze(spec);
+ state.spec=spec;state.ops=res.ops;state.issues=res.issues;state.report=res.report;
+ state.selected=res.ops.length?0:-1;state.diff=null;
+ renderDashboard();renderIssues();renderOps();renderCode();renderDiff();
+ state.lastMsg={title:res.report.title,n:res.report.operations};
+ const msg=t("analyzed")(res.report.title,res.report.operations);
+ $("inputMsg").textContent=msg;log(msg+" ("+source+")");toast(msg);
+ try{localStorage.setItem("oas-spec",JSON.stringify(spec));}catch(e){}
+}
+function download(name,text,type="text/plain"){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(t("downloaded"));log("⬇ "+name);}
+$("analyzeBtn").addEventListener("click",()=>{
+ const text=$("specInput").value.trim();if(!text){toast(t("needSpec"));return;}
+ try{runAnalyze(parseSpec(text),"paste");}catch(e){$("inputMsg").textContent=e.message;toast(e.message);log("⚠ "+e.message);}});
+$("sampleBtn").addEventListener("click",()=>{
+ $("specInput").value=JSON.stringify(SAMPLE,null,2);runAnalyze(SAMPLE,"sample");});
+$("fileInput").addEventListener("change",async ev=>{
+ const f=ev.target.files[0];if(!f)return;
+ try{const text=await f.text();$("specInput").value=text;runAnalyze(parseSpec(text),f.name);}
+ catch(e){$("inputMsg").textContent=e.message;toast(e.message);}ev.target.value="";});
+$("clearBtn").addEventListener("click",()=>{
+ $("specInput").value="";state={spec:null,ops:[],issues:[],report:null,selected:-1,tab:state.tab,diff:null};
+ localStorage.removeItem("oas-spec");$("inputMsg").textContent="";state.lastMsg=null;
+ $("opSearch").value="";$("sevFilter").value="all";$("methodFilter").value="all";$("oldSpec").value="";
+ renderDashboard();renderIssues();renderOps();renderCode();renderDiff();log(t("clear"));});
+$("uploadLabel").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();$("fileInput").click();}});
+$("sevFilter").addEventListener("change",renderIssues);
+let searchTimer;$("opSearch").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(renderOps,120);});
+$("methodFilter").addEventListener("change",renderOps);
+document.querySelectorAll("#codeTabs .tab").forEach(b=>b.addEventListener("click",()=>{state.tab=b.dataset.tab;renderCode();}));
+$("copyCode").addEventListener("click",async()=>{
+ if(!state.spec){toast(t("needSpec"));return;}
+ try{await navigator.clipboard.writeText($("codeOut").textContent);toast(t("copied"));}
+ catch(e){toast(t("copyFail"));}});
+$("dlCode").addEventListener("click",()=>{
+ if(!state.spec){toast(t("needSpec"));return;}
+ download(GEN_FILE[state.tab],GEN[state.tab](state.spec,state.ops),"text/x-python");});
+$("diffBtn").addEventListener("click",()=>{
+ if(!state.spec){toast(t("needSpec"));return;}
+ const text=$("oldSpec").value.trim();if(!text){toast(t("needOld"));return;}
+ try{state.diff=diffSpecs(parseSpec(text),state.spec);renderDiff();
+  log(`${t("breaking")}: ${state.diff.breaking.length} · ${t("nonBreaking")}: ${state.diff.safe.length}`);}
+ catch(e){state.diff=null;renderDiff();toast(e.message);log("⚠ "+e.message);}});
+$("dlDiff").addEventListener("click",()=>{
+ if(!state.diff){toast(t("noDiff"));return;}
+ download("openapi-diff-report.json",JSON.stringify({
+  breaking:state.diff.breaking.map(i=>lang==="ar"?i.ar:i.en),non_breaking:state.diff.safe.map(i=>lang==="ar"?i.ar:i.en),
+  generated_by:"Python OpenAPI Contract Studio — Programmer Mortada"},null,2),"application/json");});
+$("exportJson").addEventListener("click",()=>{
+ if(!state.report){toast(t("needSpec"));return;}
+ download("openapi-report.json",JSON.stringify({...state.report,
+  issues:state.issues.map(i=>({severity:i.severity,where:i.where,message:lang==="ar"?i.ar:i.en})),
+  generated_by:"Python OpenAPI Contract Studio — Programmer Mortada"},null,2),"application/json");});
+$("exportCsv").addEventListener("click",()=>{
+ if(!state.report){toast(t("needSpec"));return;}
+ const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+ const rows=[["severity","where","message"],...state.issues.map(i=>[i.severity,i.where,lang==="ar"?i.ar:i.en])];
+ download("openapi-issues.csv","\uFEFF"+rows.map(r=>r.map(q).join(",")).join("\n"),"text/csv;charset=utf-8");});
+
+function applyLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ $("langLabel").textContent=lang==="ar"?"English":"العربية";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const v=t(el.dataset.i18n);if(typeof v==="string")el.textContent=v;});
+ document.querySelectorAll("[data-i18n-ph]").forEach(el=>el.placeholder=t(el.dataset.i18nPh));
+ $("howBody").innerHTML=t("how");
+ if(state.spec){const res=analyze(state.spec);state.issues=res.issues;state.report=res.report;}
+ renderDashboard();renderIssues();renderOps();renderCode();renderDiff();renderChips();
+ if(state.lastMsg)$("inputMsg").textContent=t("analyzed")(state.lastMsg.title,state.lastMsg.n);
+}
+$("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";
+ localStorage.setItem("oas-lang",lang);applyLang();log(lang==="ar"?"العربية":"English");});
+
+/* ---- Sabouna AI assistant ---- */
+const sabHistory=[];
+const CHIPS={ar:["ما هذا المشروع؟","اشرح درجة الصحة","ما أخطر مشاكلي؟","كيف أولّد عميل بايثون؟","ما كسر التوافق؟"],
+ en:["What is this project?","Explain the health score","What are my worst issues?","How do I generate a Python client?","What is a breaking change?"]};
+function renderChips(){$("sabChips").innerHTML=CHIPS[lang].map(c=>`<button type="button" class="chip">${esc(c)}</button>`).join("");
+ $("sabChips").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>askSabouna(b.textContent)));}
+function sabMsg(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+ $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;}
+function localAnswer(q){
+ const s=q.toLowerCase(),r=state.report,ar=lang==="ar";
+ const has=(...ws)=>ws.some(w=>s.includes(w));
+ if(has("ما هذا المشروع","شنو هذا المشروع","what is this project","about this project"))
+  return ar?"أنا صابونة AI 🔴 هذا «استوديو عقود واجهات بايثون OpenAPI» من المبرمج مرتضى: الصق مواصفة OpenAPI JSON فيحسب درجة صحة عقدك، يكشف أخطاء مثل operationId المكرر والمراجع المكسورة وعمليات الكتابة بلا أمان، يقارن نسختين لكشف كسر التوافق، ويولّد عميل بايثون وFastAPI واختبارات pytest. كل التحليل على جهازك."
+   :"I'm Sabouna AI 🔴 This is the Python OpenAPI Contract Studio by Programmer Mortada: paste an OpenAPI JSON spec to get a contract health score, detect issues like duplicate operationId, broken refs and unsecured mutating operations, diff two versions for breaking changes, and generate a Python client, FastAPI stub and pytest tests. All analysis stays on your device.";
+ if(has("درجة","score","صحة","health")){
+  if(!r)return ar?"درجة الصحة تبدأ من 100 ويُخصم: خطأ −6، تحذير −2، ملاحظة −0.5. حلّل مواصفة أولاً وسأشرح درجتك الفعلية."
+   :"The health score starts at 100; deductions: error −6, warning −2, info −0.5. Analyze a spec first and I'll explain your actual score.";
+  return ar?`درجة صحة «${r.title}» هي ${r.health_score}/100: ${r.counts.error} خطأ ×6 + ${r.counts.warning} تحذير ×2 + ${r.counts.info} ملاحظة ×0.5. عندك ${r.operations} عملية، موثّقة ${r.documented_pct}%، مؤمّنة ${r.secured_pct}%، وبردود خطأ ${r.error_responses_pct}%.`
+   :`“${r.title}” scores ${r.health_score}/100: ${r.counts.error} errors ×6 + ${r.counts.warning} warnings ×2 + ${r.counts.info} info ×0.5. You have ${r.operations} operations, ${r.documented_pct}% documented, ${r.secured_pct}% secured, ${r.error_responses_pct}% with error responses.`;}
+ if(has("أخطر","مشاكل","مشاكلي","issues","worst","errors")){
+  if(!r)return ar?"حلّل مواصفة أولاً وسأرتّب لك مشاكلك من بياناتك الفعلية.":"Analyze a spec first and I'll rank your issues from your real data.";
+  const errs=state.issues.filter(i=>i.severity==="error");
+  if(!errs.length)return ar?`لا أخطاء خطيرة في «${r.title}» 🎉 عندك ${r.counts.warning} تحذير و${r.counts.info} ملاحظة فقط.`
+   :`No serious errors in “${r.title}” 🎉 Only ${r.counts.warning} warnings and ${r.counts.info} info notes.`;
+  return (ar?`أخطر مشاكلك (${errs.length} خطأ):\n`:`Your worst issues (${errs.length} errors):\n`)
+   +errs.slice(0,5).map(i=>"• "+i.where+" — "+(ar?i.ar:i.en)).join("\n");}
+ if(has("عميل","client","fastapi","pytest","ولّد","generate","كود بايثون","python code"))
+  return ar?"بعد تحليل مواصفتك، انزل لقسم «توليد كود بايثون حقيقي»: تبويب client.py يعطيك عميل requests بأنواع من مخططك، وapp.py هيكل FastAPI بنفس المسارات، وtest_contract.py اختبارات pytest تتحقق من رموز الرد المعلنة. انسخ أو نزّل. التوكن من متغير API_TOKEN، لا سرّ في الكود."
+   :"After analyzing your spec, scroll to “Generate real Python code”: client.py is a requests client typed from your schema, app.py is a FastAPI stub with the same routes, and test_contract.py holds pytest tests asserting your declared status codes. Copy or download. Token comes from API_TOKEN — no secret in code.";
+ if(has("كسر","توافق","breaking","diff","مقارن"))
+  return ar?"كسر التوافق تغيير يوقف العملاء الحاليين: حذف عملية أو رد أو خاصية مخطط، معامل صار مطلوباً، أو نوع معامل تغيّر. الصق النسخة القديمة في قسم المقارنة والجديدة هي المحلَّلة أعلاه، وسنعدّ كل كسر بدليله."
+   :"A breaking change stops existing clients: a removed operation/response/schema property, a parameter that became required, or a changed parameter type. Paste the old version in the diff section (the analyzed spec is the new one) and every break is listed with evidence.";
+ if(has("yaml"))return ar?"بصدق: هذا الاستوديو يحلّل JSON فقط. حوّل YAML إلى JSON (من Swagger Editor: File ← Convert، أو من FastAPI على /openapi.json) ثم الصقه."
+  :"Honestly: this studio parses JSON only. Convert YAML to JSON (Swagger Editor: File → Convert, or FastAPI's /openapi.json) and paste that.";
+ if(has("كم عملية","كم مسار","كم مخطط","عدد العمليات","how many operations","how many paths","how many schemas")){
+  if(!r)return ar?"حلّل مواصفة أولاً وسأعدّ عملياتك فعلياً.":"Analyze a spec first and I'll count your operations for real.";
+  return ar?`«${r.title}» v${r.version}: ${r.paths} مسار، ${r.operations} عملية، ${r.schemas} مخطط. التوزيع: ${Object.entries(r.byMethod).map(([k,v])=>k+" "+v).join("، ")}.`
+   :`“${r.title}” v${r.version}: ${r.paths} paths, ${r.operations} operations, ${r.schemas} schemas. By method: ${Object.entries(r.byMethod).map(([k,v])=>k+" "+v).join(", ")}.`;}
+ if(has("من صنع","من طور","who made","who built","مرتضى","mortada"))
+  return ar?"صنعني وطوّر هذا المشروع المبرمج مرتضى 🔴":"I and this project were made by Programmer Mortada 🔴";
+ if(has("اسمك","من انت","من أنت","your name","who are you"))
+  return ar?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع.":"I'm Sabouna AI 🔴 your assistant inside this project.";
+ return null;
+}
+async function askSabouna(q){
+ q=(q||"").trim();if(!q)return;
+ sabMsg(q,"me");$("sabInput").value="";
+ const local=localAnswer(q);
+ if(local){sabMsg(local,"bot");return;} // local contract data never enters server history
+ const typing=sabMsg("","bot");typing.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+ try{
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),20000);
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+   method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+   body:JSON.stringify({message:q,project:"python-openapi-contract-studio",lang,history:sabHistory.slice(-10)})});
+  clearTimeout(timer);
+  const data=await res.json().catch(()=>({}));
+  typing.remove();
+  if(res.ok&&data.reply){sabMsg(data.reply,"bot");sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});}
+  else sabMsg(data.error||(lang==="ar"?"عذراً، مساعد صابونة العام غير متاح حالياً. أسئلة المشروع وبياناتك ما زالت تُجاب محلياً هنا."
+   :"Sorry, the general Sabouna assistant is unavailable right now. Project and data questions are still answered locally here."),"bot");
+ }catch(e){typing.remove();
+  sabMsg(lang==="ar"?"عذراً، تعذّر الوصول إلى مساعد صابونة العام حالياً (مشكلة اتصال). أسئلة المشروع وبياناتك ما زالت تُجاب محلياً هنا."
+   :"Sorry, the general Sabouna assistant could not be reached right now (connection problem). Project and data questions are still answered locally here.","bot");}
+}
+$("sabForm").addEventListener("submit",ev=>{ev.preventDefault();askSabouna($("sabInput").value);});
+function setSab(open){$("sabounaPanel").classList.toggle("open",open);
+ $("sabounaBtn").setAttribute("aria-expanded",open?"true":"false");
+ if(open)$("sabInput").focus();else $("sabounaBtn").focus();}
+$("sabounaBtn").addEventListener("click",()=>{setSab(!$("sabounaPanel").classList.contains("open"));
+ if($("sabounaPanel").classList.contains("open")&&!$("sabMsgs").children.length)
+  sabMsg(lang==="ar"?"هلا! أنا صابونة AI 🔴 اسألني عن عقد الـAPI ودرجة صحته ومشاكله، أو أي سؤال عام.":"Hi! I'm Sabouna AI 🔴 Ask me about your API contract, its health score and issues, or any general question.","bot");});
+$("sabClose").addEventListener("click",()=>setSab(false));
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&$("sabounaPanel").classList.contains("open"))setSab(false);});
+const pupils=document.querySelectorAll("#sabounaBtn .pupil");
+function movePupils(ev){if(REDUCED)return;
+ const btn=$("sabounaBtn"),r=btn.getBoundingClientRect();
+ const cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const dx=ev.clientX-cx,dy=ev.clientY-cy,d=Math.hypot(dx,dy)||1;
+ const mx=Math.max(-3.4,Math.min(3.4,dx/d*3.4)),my=Math.max(-3,Math.min(3.6,dy/d*3.4));
+ pupils.forEach(p=>p.style.transform=`translate(${mx}px,${my}px)`);}
+document.addEventListener("pointermove",movePupils);
+document.addEventListener("pointerdown",movePupils);
+
+/* init */
+applyLang();
+try{const saved=localStorage.getItem("oas-spec");
+ if(saved){const spec=JSON.parse(saved);$("specInput").value=JSON.stringify(spec,null,2);runAnalyze(spec,"saved");}
+ else log(lang==="ar"?"جاهز — الصق مواصفة OpenAPI JSON أو جرّب المثال.":"Ready — paste an OpenAPI JSON spec or try the sample.");
+}catch(e){log(lang==="ar"?"جاهز.":"Ready.")}
+</script>
+</body>
+</html>
