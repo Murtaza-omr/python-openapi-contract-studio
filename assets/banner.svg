@@ -4,6 +4,6 @@
 <circle cx="1050" cy="70" r="120" fill="#38bdf8" opacity=".18"/><circle cx="120" cy="290" r="140" fill="#a78bfa" opacity=".16"/>
 <text x="60" y="120" font-family="Segoe UI,Arial" font-size="54" font-weight="800" fill="#ffffff">Python OpenAPI Contract Studio</text>
 <text x="60" y="178" font-family="Segoe UI,Arial" font-size="30" fill="#c7d2fe">استوديو عقود واجهات بايثون — درجة صحة · كسر توافق · توليد كود</text>
-<text x="60" y="238" font-family="Segoe UI,Arial" font-size="26" fill="#e0f2fe">المبرمج مرتضى · Programmer Mortada · Sabouna AI 🔴</text>
+<text x="60" y="238" font-family="Segoe UI,Arial" font-size="26" fill="#e0f2fe">المطور مرتضى · Developer Mortada · Sabouna AI 🔴</text>
 <g transform="translate(1010,180)"><circle r="58" fill="#ef4444"/><ellipse cx="-20" cy="-12" rx="11" ry="15" fill="#fff"/><ellipse cx="20" cy="-12" rx="11" ry="15" fill="#fff"/><circle cx="-20" cy="-10" r="5" fill="#111827"/><circle cx="20" cy="-10" r="5" fill="#111827"/></g>
 </svg>
