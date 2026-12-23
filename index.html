@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>استوديو عقود واجهات بايثون OpenAPI | Python OpenAPI Contract Studio — المبرمج مرتضى</title>
-<meta name="description" content="حلّل مواصفة OpenAPI حقيقية: درجة صحة شفافة، أخطاء عقد، كسر توافق بين نسختين، وتوليد عميل بايثون وFastAPI واختبارات pytest. Analyze a real OpenAPI spec, detect breaking changes, generate Python code. By Programmer Mortada.">
+<title>استوديو عقود واجهات بايثون OpenAPI | Python OpenAPI Contract Studio — المطور مرتضى</title>
+<meta name="description" content="حلّل مواصفة OpenAPI حقيقية: درجة صحة شفافة، أخطاء عقد، كسر توافق بين نسختين، وتوليد عميل بايثون وFastAPI واختبارات pytest. Analyze a real OpenAPI spec, detect breaking changes, generate Python code. By Developer Mortada.">
 <style>
 :root{--bg:#070b18;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);--text:#eef2ff;--muted:#a7b2d8;--accent:#38bdf8;--accent2:#a78bfa;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--pink:#f472b6;--radius:20px;--shadow:0 22px 60px rgba(0,0,0,.45)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -115,7 +115,7 @@ html[dir=ltr] .toast{transform:translateX(-50%) translateY(20px)}
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".55" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><g class="ring"><circle cx="32" cy="32" r="27" fill="none" stroke="url(#lg)" stroke-width="3" stroke-dasharray="14 9" stroke-linecap="round"/></g><path class="core" d="M24 20l-9 12 9 12M40 20l9 12-9 12" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="4" fill="#f472b6"/></svg>
     <div>
       <h1 data-i18n="title">استوديو عقود واجهات بايثون OpenAPI</h1>
-      <div class="sub"><span class="credit" data-i18n="credit">المبرمج مرتضى</span> · <span data-i18n="tagline">تحليل عقد حقيقي وتوليد كود بايثون</span></div>
+      <div class="sub"><span class="credit" data-i18n="credit">المطور مرتضى</span> · <span data-i18n="tagline">تحليل عقد حقيقي وتوليد كود بايثون</span></div>
     </div>
   </div>
   <button class="btn" id="langBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg><span id="langLabel">English</span></button>
@@ -234,8 +234,8 @@ html[dir=ltr] .toast{transform:translateX(-50%) translateY(20px)}
 </section>
 
 <footer>
-  <div class="credit" data-i18n="credit">المبرمج مرتضى</div>
-  <div>Programmer Mortada · Python OpenAPI Contract Studio</div>
+  <div class="credit" data-i18n="credit">المطور مرتضى</div>
+  <div>Developer Mortada · Python OpenAPI Contract Studio</div>
   <div data-i18n="footNote">أداة دفاعية لتحليل عقد واجهتك أنت — لا تتصل بأي API ولا ترسل طلبات.</div>
 </footer>
 </div>
@@ -262,7 +262,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let lang=localStorage.getItem("oas-lang")||"ar";
 const T={
-ar:{title:"استوديو عقود واجهات بايثون OpenAPI",credit:"المبرمج مرتضى",tagline:"تحليل عقد حقيقي وتوليد كود بايثون",heroH:"افحص عقد الـAPI قبل أن يكسر عملاءك",heroP:"الصق مواصفة OpenAPI 3.x أو Swagger 2.0 بصيغة JSON حقيقية من مشروعك: نحسب درجة صحة شفافة، نكشف أخطاء العقد والمراجع المكسورة، نقارن نسختين لكشف كسر التوافق، ونولّد عميل بايثون وFastAPI واختبارات pytest جاهزة. مواصفتك وبيانات عقدك تبقى على جهازك؛ أسئلة صابونة العامة فقط تُرسل لموقع صابونة.",health:"درجة الصحة /100",dash:"لوحة التحكم الحية",noSpec:"لم تُحلَّل مواصفة بعد — الصق مواصفتك أو جرّب المثال.",byMethod:"العمليات حسب الطريقة",byTag:"العمليات حسب الوسم",emptyBars:"ستظهر الرسوم بعد التحليل",inputH:"مواصفة OpenAPI (JSON)",inputHint:"الصق JSON أو ارفع ملفاً. YAML غير مُحلَّل هنا بصدق — حوّله إلى JSON أولاً (مثلاً من Swagger UI: ‎/openapi.json). المثال زرّ تجريبي معلَن، وفيه أخطاء مقصودة لترى الكشف يعمل.",analyze:"حلّل العقد",sample:"جرّب مثالاً",upload:"ارفع ملف JSON",clear:"مسح",issuesH:"أخطاء العقد المكتشفة",issuesHint:"قواعد حقيقية: operationId مفقود/مكرر، معاملات مسار غير معلنة، مراجع $ref مكسورة، غياب ردود نجاح/خطأ، عمليات كتابة بلا أمان، مخططات بلا نوع. الخصم: خطأ −6، تحذير −2، ملاحظة −0.5.",allSev:"كل المستويات",sevError:"أخطاء فقط",sevWarn:"تحذيرات فقط",sevInfo:"ملاحظات فقط",noIssuesYet:"لا نتائج بعد — حلّل مواصفة أولاً.",explorerH:"مستكشف العمليات",searchPh:"ابحث في المسار أو الملخص أو الوسم…",allMethods:"كل الطرق",thMethod:"الطريقة",thPath:"المسار",thSummary:"الملخص",thAuth:"الأمان",thParams:"معاملات",thResp:"الردود",noOps:"لا عمليات بعد.",codeH:"توليد كود بايثون حقيقي",codeHint:"عميل requests بأنواع وتوقيعات من مخططك، هيكل FastAPI بنفس المسارات، واختبارات pytest عقدية تتحقق من رموز الرد المعلنة. التوكن من متغير بيئة API_TOKEN — لا يُكتب سرّ في الكود أبداً.",copy:"انسخ الكود",download:"نزّل الملف",diffH:"كشف كسر التوافق بين نسختين",diffHint:"المواصفة المحلَّلة أعلاه هي «الجديدة». الصق «القديمة» هنا: عمليات/ردود/خصائص محذوفة، معاملات صارت مطلوبة، وأنواع تغيّرت = كسر توافق يوقف عملاءك.",runDiff:"قارن واكشف الكسر",dlDiff:"نزّل تقرير المقارنة JSON",noDiff:"لا مقارنة بعد.",howH:"طريقة الاستخدام",logH:"سجل الأحداث",footNote:"أداة دفاعية لتحليل عقد واجهتك أنت — لا تتصل بأي API ولا ترسل طلبات.",sabSub:"مساعد المشروع — اسأل عن عقدك ولوحة التحكم",sabPh:"اسأل صابونة…",send:"إرسال",
+ar:{title:"استوديو عقود واجهات بايثون OpenAPI",credit:"المطور مرتضى",tagline:"تحليل عقد حقيقي وتوليد كود بايثون",heroH:"افحص عقد الـAPI قبل أن يكسر عملاءك",heroP:"الصق مواصفة OpenAPI 3.x أو Swagger 2.0 بصيغة JSON حقيقية من مشروعك: نحسب درجة صحة شفافة، نكشف أخطاء العقد والمراجع المكسورة، نقارن نسختين لكشف كسر التوافق، ونولّد عميل بايثون وFastAPI واختبارات pytest جاهزة. مواصفتك وبيانات عقدك تبقى على جهازك؛ أسئلة صابونة العامة فقط تُرسل لموقع صابونة.",health:"درجة الصحة /100",dash:"لوحة التحكم الحية",noSpec:"لم تُحلَّل مواصفة بعد — الصق مواصفتك أو جرّب المثال.",byMethod:"العمليات حسب الطريقة",byTag:"العمليات حسب الوسم",emptyBars:"ستظهر الرسوم بعد التحليل",inputH:"مواصفة OpenAPI (JSON)",inputHint:"الصق JSON أو ارفع ملفاً. YAML غير مُحلَّل هنا بصدق — حوّله إلى JSON أولاً (مثلاً من Swagger UI: ‎/openapi.json). المثال زرّ تجريبي معلَن، وفيه أخطاء مقصودة لترى الكشف يعمل.",analyze:"حلّل العقد",sample:"جرّب مثالاً",upload:"ارفع ملف JSON",clear:"مسح",issuesH:"أخطاء العقد المكتشفة",issuesHint:"قواعد حقيقية: operationId مفقود/مكرر، معاملات مسار غير معلنة، مراجع $ref مكسورة، غياب ردود نجاح/خطأ، عمليات كتابة بلا أمان، مخططات بلا نوع. الخصم: خطأ −6، تحذير −2، ملاحظة −0.5.",allSev:"كل المستويات",sevError:"أخطاء فقط",sevWarn:"تحذيرات فقط",sevInfo:"ملاحظات فقط",noIssuesYet:"لا نتائج بعد — حلّل مواصفة أولاً.",explorerH:"مستكشف العمليات",searchPh:"ابحث في المسار أو الملخص أو الوسم…",allMethods:"كل الطرق",thMethod:"الطريقة",thPath:"المسار",thSummary:"الملخص",thAuth:"الأمان",thParams:"معاملات",thResp:"الردود",noOps:"لا عمليات بعد.",codeH:"توليد كود بايثون حقيقي",codeHint:"عميل requests بأنواع وتوقيعات من مخططك، هيكل FastAPI بنفس المسارات، واختبارات pytest عقدية تتحقق من رموز الرد المعلنة. التوكن من متغير بيئة API_TOKEN — لا يُكتب سرّ في الكود أبداً.",copy:"انسخ الكود",download:"نزّل الملف",diffH:"كشف كسر التوافق بين نسختين",diffHint:"المواصفة المحلَّلة أعلاه هي «الجديدة». الصق «القديمة» هنا: عمليات/ردود/خصائص محذوفة، معاملات صارت مطلوبة، وأنواع تغيّرت = كسر توافق يوقف عملاءك.",runDiff:"قارن واكشف الكسر",dlDiff:"نزّل تقرير المقارنة JSON",noDiff:"لا مقارنة بعد.",howH:"طريقة الاستخدام",logH:"سجل الأحداث",footNote:"أداة دفاعية لتحليل عقد واجهتك أنت — لا تتصل بأي API ولا ترسل طلبات.",sabSub:"مساعد المشروع — اسأل عن عقدك ولوحة التحكم",sabPh:"اسأل صابونة…",send:"إرسال",
 sevLbl:{error:"خطأ",warning:"تحذير",info:"ملاحظة"},breakingLbl:"كسر توافق",safeLbl:"آمن",thName:"الاسم",thIn:"الموضع",thType:"النوع",noResults:"لا نتائج مطابقة للبحث/الفلتر — امسح الفلتر لترى الكل.",results:(a,b)=>`عرض ${a} من ${b} عملية`,capped:n=>`… وعناصر أخرى (يُعرض أول ${n} لأداء الهاتف؛ صدّر التقرير للكل)`,kPaths:"مسارات",kOps:"عمليات",kSchemas:"مخططات",kDoc:"موثّقة %",kSec:"مؤمّنة %",kErr:"ردود خطأ %",kIssues:"مشاكل",kAvg:"متوسط معاملات",
 yes:"نعم",no:"لا",none:"—",untagged:"بلا وسم",scoreNote:(e,w,i)=>`الخصومات: ${e} خطأ ×6 + ${w} تحذير ×2 + ${i} ملاحظة ×0.5`,
 clean:"عقد نظيف — لا مشاكل مكتشفة بالقواعد الحالية. 🎉",shown:(a,b)=>`عرض ${a} من ${b} مشكلة`,
@@ -271,7 +271,7 @@ noParams:"لا معاملات معلنة.",props:"خصائص المخطط",break
 needSpec:"حلّل مواصفة صالحة أولاً.",needOld:"الصق المواصفة القديمة أولاً.",badJson:"JSON غير صالح: ",notOas:"ليست مواصفة OpenAPI/Swagger (لا مفتاح openapi/swagger). إن كان ملفك YAML حوّله إلى JSON أولاً.",
 analyzed:(t,n)=>`حُلّلت «${t}»: ${n} عملية.`,copied:"نُسخ إلى الحافظة ✓",copyFail:"تعذّر النسخ — حدّد النص يدوياً.",downloaded:"نُزّل الملف ✓",
 how:`<ol><li>احصل على JSON مواصفتك: من FastAPI على <code dir="ltr">/openapi.json</code>، أو صدّرها من Swagger Editor/Postman.</li><li>الصقها أو ارفعها ثم «حلّل العقد» — راجع درجة الصحة والمشاكل مرتبة بالخطورة.</li><li>انقر أي عملية في المستكشف لترى معاملاتها ومخططاتها.</li><li>نزّل <code dir="ltr">client.py</code> أو هيكل FastAPI أو اختبارات pytest، أو شغّل نفس التحليل من الطرفية: <code dir="ltr">python3 openapi_studio.py analyze spec.json --min-score 80</code></li><li>قبل إطلاق نسخة جديدة، الصق القديمة في قسم المقارنة — أي «كسر توافق» يعني عملاء سيتوقفون.</li></ol><p class="hint">حدود صادقة: JSON فقط (لا YAML)، المراجع الخارجية http لا تُجلَب، ولا نتصل بواجهتك ولا نرسل طلبات — تحليل عقد فقط. مواصفتك الأخيرة تُحفظ في متصفحك (localStorage) لتعود عند الفتح، وزر «مسح» يحذفها؛ أسئلة صابونة العامة فقط تُرسل لموقع صابونة، وبيانات عقدك لا تغادر جهازك.</p>`},
-en:{title:"Python OpenAPI Contract Studio",credit:"Programmer Mortada",tagline:"Real contract analysis & Python code generation",heroH:"Check your API contract before it breaks your clients",heroP:"Paste a real OpenAPI 3.x / Swagger 2.0 JSON spec from your project: transparent health score, contract errors and broken refs, breaking-change diff between two versions, and generated Python client, FastAPI stub and pytest contract tests. Your spec and contract data stay on your device; only general Sabouna questions go to the Sabouna site.",health:"Health score /100",dash:"Live dashboard",noSpec:"No spec analyzed yet — paste yours or try the sample.",byMethod:"Operations by method",byTag:"Operations by tag",emptyBars:"Charts appear after analysis",inputH:"OpenAPI spec (JSON)",inputHint:"Paste JSON or upload a file. YAML is honestly not parsed here — convert to JSON first (e.g. Swagger UI /openapi.json). The sample is a declared demo with intentional errors so you can see detection work.",analyze:"Analyze contract",sample:"Try a sample",upload:"Upload JSON file",clear:"Clear",issuesH:"Detected contract issues",issuesHint:"Real rules: missing/duplicate operationId, undeclared path params, broken $ref, missing success/error responses, unsecured mutating operations, typeless schemas. Deductions: error −6, warning −2, info −0.5.",allSev:"All severities",sevError:"Errors only",sevWarn:"Warnings only",sevInfo:"Info only",noIssuesYet:"No results yet — analyze a spec first.",explorerH:"Operations explorer",searchPh:"Search path, summary or tag…",allMethods:"All methods",thMethod:"Method",thPath:"Path",thSummary:"Summary",thAuth:"Auth",thParams:"Params",thResp:"Responses",noOps:"No operations yet.",codeH:"Generate real Python code",codeHint:"A requests client typed from your schema, a FastAPI stub with the same routes, and pytest contract tests asserting your declared status codes. Token comes from the API_TOKEN env var — no secret is ever written into code.",copy:"Copy code",download:"Download file",diffH:"Breaking-change detection between versions",diffHint:"The spec analyzed above is the NEW one. Paste the OLD one here: removed operations/responses/properties, parameters that became required, and changed types = breaking changes that stop your clients.",runDiff:"Compare & detect breaking",dlDiff:"Download diff report JSON",noDiff:"No comparison yet.",howH:"How to use",logH:"Event log",footNote:"A defensive tool for analyzing your own API contract — it never calls any API or sends requests.",sabSub:"Project assistant — ask about your contract & dashboard",sabPh:"Ask Sabouna…",send:"Send",
+en:{title:"Python OpenAPI Contract Studio",credit:"Developer Mortada",tagline:"Real contract analysis & Python code generation",heroH:"Check your API contract before it breaks your clients",heroP:"Paste a real OpenAPI 3.x / Swagger 2.0 JSON spec from your project: transparent health score, contract errors and broken refs, breaking-change diff between two versions, and generated Python client, FastAPI stub and pytest contract tests. Your spec and contract data stay on your device; only general Sabouna questions go to the Sabouna site.",health:"Health score /100",dash:"Live dashboard",noSpec:"No spec analyzed yet — paste yours or try the sample.",byMethod:"Operations by method",byTag:"Operations by tag",emptyBars:"Charts appear after analysis",inputH:"OpenAPI spec (JSON)",inputHint:"Paste JSON or upload a file. YAML is honestly not parsed here — convert to JSON first (e.g. Swagger UI /openapi.json). The sample is a declared demo with intentional errors so you can see detection work.",analyze:"Analyze contract",sample:"Try a sample",upload:"Upload JSON file",clear:"Clear",issuesH:"Detected contract issues",issuesHint:"Real rules: missing/duplicate operationId, undeclared path params, broken $ref, missing success/error responses, unsecured mutating operations, typeless schemas. Deductions: error −6, warning −2, info −0.5.",allSev:"All severities",sevError:"Errors only",sevWarn:"Warnings only",sevInfo:"Info only",noIssuesYet:"No results yet — analyze a spec first.",explorerH:"Operations explorer",searchPh:"Search path, summary or tag…",allMethods:"All methods",thMethod:"Method",thPath:"Path",thSummary:"Summary",thAuth:"Auth",thParams:"Params",thResp:"Responses",noOps:"No operations yet.",codeH:"Generate real Python code",codeHint:"A requests client typed from your schema, a FastAPI stub with the same routes, and pytest contract tests asserting your declared status codes. Token comes from the API_TOKEN env var — no secret is ever written into code.",copy:"Copy code",download:"Download file",diffH:"Breaking-change detection between versions",diffHint:"The spec analyzed above is the NEW one. Paste the OLD one here: removed operations/responses/properties, parameters that became required, and changed types = breaking changes that stop your clients.",runDiff:"Compare & detect breaking",dlDiff:"Download diff report JSON",noDiff:"No comparison yet.",howH:"How to use",logH:"Event log",footNote:"A defensive tool for analyzing your own API contract — it never calls any API or sends requests.",sabSub:"Project assistant — ask about your contract & dashboard",sabPh:"Ask Sabouna…",send:"Send",
 sevLbl:{error:"error",warning:"warning",info:"info"},breakingLbl:"BREAKING",safeLbl:"OK",thName:"name",thIn:"in",thType:"type",noResults:"No results match the search/filter — clear it to see all.",results:(a,b)=>`Showing ${a} of ${b} operations`,capped:n=>`… and more (first ${n} shown for phone performance; export the report for all)`,kPaths:"Paths",kOps:"Operations",kSchemas:"Schemas",kDoc:"Documented %",kSec:"Secured %",kErr:"Error resp. %",kIssues:"Issues",kAvg:"Avg params",
 yes:"Yes",no:"No",none:"—",untagged:"untagged",scoreNote:(e,w,i)=>`Deductions: ${e} errors ×6 + ${w} warnings ×2 + ${i} info ×0.5`,
 clean:"Clean contract — no issues found by the current rules. 🎉",shown:(a,b)=>`Showing ${a} of ${b} issues`,
@@ -565,7 +565,7 @@ function apiKeyHeaderOf(spec){for(const scheme of Object.values(securitySchemesO
 function genClient(spec,ops){
  const info=asDict(spec.info),keyHeader=apiKeyHeaderOf(spec);
  const L=[`# Generated client for ${oneLine(info.title||"API")} ${oneLine(info.version||"")}`,
- "# Generated by Python OpenAPI Contract Studio — Programmer Mortada.",
+ "# Generated by Python OpenAPI Contract Studio — Developer Mortada.",
  "# Token is read from the API_TOKEN environment variable; never hard-code it.",
  "from __future__ import annotations","","import os","","import requests","",
  `BASE_URL = os.environ.get("API_BASE_URL", ${pyStr(baseUrlOf(spec))})`,"","",
@@ -596,7 +596,7 @@ function genFastapi(spec,ops){
  const info=asDict(spec.info);
  const rootPath=spec.basePath?`, root_path=${pyStr(spec.basePath)}`:"";
  const L=[`# FastAPI stub for ${oneLine(info.title||"API")} ${oneLine(info.version||"")} — generated by`,
- "# Python OpenAPI Contract Studio (Programmer Mortada). Fill in the TODO bodies;",
+ "# Python OpenAPI Contract Studio (Developer Mortada). Fill in the TODO bodies;",
  "# routes, params and status codes already match your contract.",
  "from fastapi import FastAPI, Header, Cookie, HTTPException","",
  `app = FastAPI(title=${pyStr(info.title||"API")}, version=${pyStr(info.version||"0.1.0")}${rootPath})`];
@@ -621,7 +621,7 @@ function genFastapi(spec,ops){
    `    raise HTTPException(status_code=501, detail="not implemented yet")`);}
  return L.join("\n")+"\n";}
 function genPytest(spec,ops){
- const L=["# Contract tests generated by Python OpenAPI Contract Studio (Programmer Mortada).",
+ const L=["# Contract tests generated by Python OpenAPI Contract Studio (Developer Mortada).",
  "# They assert your live API answers with a status code your own spec declares.",
  "# Mutating operations (POST/PUT/PATCH/DELETE) are SKIPPED by default so tests",
  "# never create or delete real data; set CONTRACT_ALLOW_MUTATING=1 to run them.",
@@ -788,12 +788,12 @@ $("dlDiff").addEventListener("click",()=>{
  if(!state.diff){toast(t("noDiff"));return;}
  download("openapi-diff-report.json",JSON.stringify({
   breaking:state.diff.breaking.map(i=>lang==="ar"?i.ar:i.en),non_breaking:state.diff.safe.map(i=>lang==="ar"?i.ar:i.en),
-  generated_by:"Python OpenAPI Contract Studio — Programmer Mortada"},null,2),"application/json");});
+  generated_by:"Python OpenAPI Contract Studio — Developer Mortada"},null,2),"application/json");});
 $("exportJson").addEventListener("click",()=>{
  if(!state.report){toast(t("needSpec"));return;}
  download("openapi-report.json",JSON.stringify({...state.report,
   issues:state.issues.map(i=>({severity:i.severity,where:i.where,message:lang==="ar"?i.ar:i.en})),
-  generated_by:"Python OpenAPI Contract Studio — Programmer Mortada"},null,2),"application/json");});
+  generated_by:"Python OpenAPI Contract Studio — Developer Mortada"},null,2),"application/json");});
 $("exportCsv").addEventListener("click",()=>{
  if(!state.report){toast(t("needSpec"));return;}
  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
@@ -825,8 +825,8 @@ function localAnswer(q){
  const s=q.toLowerCase(),r=state.report,ar=lang==="ar";
  const has=(...ws)=>ws.some(w=>s.includes(w));
  if(has("ما هذا المشروع","شنو هذا المشروع","what is this project","about this project"))
-  return ar?"أنا صابونة AI 🔴 هذا «استوديو عقود واجهات بايثون OpenAPI» من المبرمج مرتضى: الصق مواصفة OpenAPI JSON فيحسب درجة صحة عقدك، يكشف أخطاء مثل operationId المكرر والمراجع المكسورة وعمليات الكتابة بلا أمان، يقارن نسختين لكشف كسر التوافق، ويولّد عميل بايثون وFastAPI واختبارات pytest. كل التحليل على جهازك."
-   :"I'm Sabouna AI 🔴 This is the Python OpenAPI Contract Studio by Programmer Mortada: paste an OpenAPI JSON spec to get a contract health score, detect issues like duplicate operationId, broken refs and unsecured mutating operations, diff two versions for breaking changes, and generate a Python client, FastAPI stub and pytest tests. All analysis stays on your device.";
+  return ar?"أنا صابونة AI 🔴 هذا «استوديو عقود واجهات بايثون OpenAPI» من المطور مرتضى: الصق مواصفة OpenAPI JSON فيحسب درجة صحة عقدك، يكشف أخطاء مثل operationId المكرر والمراجع المكسورة وعمليات الكتابة بلا أمان، يقارن نسختين لكشف كسر التوافق، ويولّد عميل بايثون وFastAPI واختبارات pytest. كل التحليل على جهازك."
+   :"I'm Sabouna AI 🔴 This is the Python OpenAPI Contract Studio by Developer Mortada: paste an OpenAPI JSON spec to get a contract health score, detect issues like duplicate operationId, broken refs and unsecured mutating operations, diff two versions for breaking changes, and generate a Python client, FastAPI stub and pytest tests. All analysis stays on your device.";
  if(has("درجة","score","صحة","health")){
   if(!r)return ar?"درجة الصحة تبدأ من 100 ويُخصم: خطأ −6، تحذير −2، ملاحظة −0.5. حلّل مواصفة أولاً وسأشرح درجتك الفعلية."
    :"The health score starts at 100; deductions: error −6, warning −2, info −0.5. Analyze a spec first and I'll explain your actual score.";
@@ -852,7 +852,7 @@ function localAnswer(q){
   return ar?`«${r.title}» v${r.version}: ${r.paths} مسار، ${r.operations} عملية، ${r.schemas} مخطط. التوزيع: ${Object.entries(r.byMethod).map(([k,v])=>k+" "+v).join("، ")}.`
    :`“${r.title}” v${r.version}: ${r.paths} paths, ${r.operations} operations, ${r.schemas} schemas. By method: ${Object.entries(r.byMethod).map(([k,v])=>k+" "+v).join(", ")}.`;}
  if(has("من صنع","من طور","who made","who built","مرتضى","mortada"))
-  return ar?"صنعني وطوّر هذا المشروع المبرمج مرتضى 🔴":"I and this project were made by Programmer Mortada 🔴";
+  return ar?"صنعني وطوّر هذا المشروع المطور مرتضى 🔴":"I and this project were made by Developer Mortada 🔴";
  if(has("اسمك","من انت","من أنت","your name","who are you"))
   return ar?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع.":"I'm Sabouna AI 🔴 your assistant inside this project.";
  return null;

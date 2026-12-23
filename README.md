@@ -7,7 +7,7 @@
 
 **▶ جرّبه الآن / Try it now:** https://murtaza-omr.github.io/python-openapi-contract-studio/
 
-**المبرمج مرتضى · Programmer Mortada** · برمجة بايثون | Python Programming · مساعد صابونة AI 🔴 داخل المشروع
+**المطور مرتضى · Developer Mortada** · برمجة بايثون | Python Programming · مساعد صابونة AI 🔴 داخل المشروع
 
 ---
 
@@ -85,4 +85,4 @@ JSON only (YAML is not parsed — convert first), external http refs are not fet
 
 ---
 
-**Keywords:** openapi, swagger, api contract, breaking changes, python code generator, fastapi, pytest, spectral alternative, arabic rtl, المبرمج مرتضى, Programmer Mortada, Sabouna AI
+**Keywords:** openapi, swagger, api contract, breaking changes, python code generator, fastapi, pytest, spectral alternative, arabic rtl, المطور مرتضى, Developer Mortada, Sabouna AI
